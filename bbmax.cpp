@@ -284,7 +284,6 @@ int main(int argc, char** argv) {
     string instance = path.substr(start, len);
 
     printf("instance: %s\n", instance.c_str());
-    printf("method: %d\n", method);
 
     read_instance(path);
 
