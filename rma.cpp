@@ -120,9 +120,9 @@ double upper_bound(const vector<int>& C) {
 
     vector<double> z;
     for (int i = first_unselected; i < n; i++) {
-        double sum = 0.0;
+        double z_sel = 0.0;
         for (int j : C) {
-            sum += mat[i][j];
+            z_sel += mat[i][j];
         }
 
         vector<double> d_unsel;
@@ -131,10 +131,11 @@ double upper_bound(const vector<int>& C) {
             d_unsel.push_back(mat[i][j]);
         }
         sort(d_unsel.begin(), d_unsel.end(), greater<>());
+        double z_unsel = 0.0;
         for (int i = 0; i < m - selected - 1; i++) {
-            sum += d_unsel[i];
+            z_unsel += d_unsel[i];
         }
-        z.push_back(sum);
+        z.push_back(z_sel + 0.5 * z_unsel);
     }
 
     sort(z.begin(), z.end(), greater<>());
