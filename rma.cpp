@@ -7,7 +7,7 @@ using namespace std;
 
 int n;
 int m;
-double** mat;
+vector<vector<double>> mat;
 
 double start_time;
 vector<int> best;
@@ -32,10 +32,7 @@ void read_instance(const string& path) {
     }
 
     in >> n >> m;
-    mat = new double*[n];
-    for (int i = 0; i < n; i++) {
-        mat[i] = new double[n];
-    }
+    mat.resize(n, vector<double>(n));
     int s, t;
     double d;
     for (int i = 0; i < n; i++) {
@@ -47,13 +44,6 @@ void read_instance(const string& path) {
         }
     }
     in.close();
-}
-
-void release() {
-    for (int i = 0; i < n; i++) {
-        delete[] mat[i];
-    }
-    delete[] mat;
 }
 
 double get_obj(const vector<int>& sol) {
@@ -267,8 +257,6 @@ int main(int argc, char** argv) {
     printf("opt: %f\n", lb);
 
     validate(best, lb);
-
-    release();
 
     return 0;
 }
