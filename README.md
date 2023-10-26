@@ -1,0 +1,3 @@
+# Maximum Diversity Problem
+
+:)

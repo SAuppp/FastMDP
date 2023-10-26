@@ -1,0 +1,9 @@
+solver
+solver[0-9]
+tmp
+result
+*.tmp.txt
+dataset
+.vscode
+*.out
+log
