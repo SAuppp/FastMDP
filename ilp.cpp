@@ -204,7 +204,11 @@ int main(int argc, char** argv) {
         return 0;
     }
 
-    printf("instance: [%s]\n", path.c_str());
+    int start = path.find_last_of('/') + 1;
+    int len = path.find('.') - start;
+    string instance = path.substr(start, len);
+
+    printf("instance: %s\n", instance.c_str());
     printf("method: %d\n", method);
 
     read_instance(path);
