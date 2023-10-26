@@ -147,7 +147,7 @@ vector<int> ilp3() {
         x[i] = model.addVar(0.0, 1.0, 0.0, GRB_BINARY);
     }
     for (int i = 0; i < n - 1; i++) {
-        w[i] = model.addVar(0.0, GRB_INFINITY, 0.0, GRB_CONTINUOUS);
+        w[i] = model.addVar(-GRB_INFINITY, GRB_INFINITY, 0.0, GRB_CONTINUOUS);
     }
 
     GRBLinExpr exp = 0;
@@ -164,15 +164,15 @@ vector<int> ilp3() {
 
     for (int i = 0; i < n - 1; i++) {
         double ub = 0;
-        for (int j = i + 1; j < n; j++) {
-            ub += mat[i][j];
-        }
-        model.addConstr(w[i] <= ub * x[i]);
+        double lb = 0;
         exp = 0;
         for (int j = i + 1; j < n; j++) {
+            ub += max(0.0, mat[i][j]);
+            lb += min(0.0, mat[i][j]);
             exp += mat[i][j] * x[j];
         }
-        model.addConstr(w[i] <= exp);
+        model.addConstr(-ub * x[i] + w[i] <= 0);
+        model.addConstr(-exp + lb * (1 - x[i]) + w[i] <= 0);
     }
 
     model.optimize();
