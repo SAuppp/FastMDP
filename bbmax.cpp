@@ -179,6 +179,7 @@ void search(vector<int>& C) {
             best = restore_solution(C);
             printf("time: %.2f, node: %d, lb: %.3f\n", time(), node_explored,
                    lb);
+            fflush(stdout);
         }
 
         return;
