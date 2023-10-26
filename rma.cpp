@@ -9,7 +9,7 @@ int n;
 int m;
 double** mat;
 
-double start;
+double start_time;
 vector<int> best;
 double lb;
 int node_explored = 0;
@@ -94,7 +94,7 @@ bool validate(const vector<int>& sol, double expected) {
 
     return true;
 }
-double time() { return (clock() - start) / CLOCKS_PER_SEC; }
+double time() { return (clock() - start_time) / CLOCKS_PER_SEC; }
 
 vector<int> heuristic() {
     vector<int> sol;
@@ -209,9 +209,9 @@ int main(int argc, char** argv) {
     printf("lb: %f\n", lb);
     printf("heuristic time: %.3f\n", heuristic_time);
 
-    start = clock();
+    start_time = clock();
     start_search();
-    double search_time = (clock() - start) / CLOCKS_PER_SEC;
+    double search_time = (clock() - start_time) / CLOCKS_PER_SEC;
     printf("search time: %.3f\n", search_time);
     printf("total time: %.3f\n", heuristic_time + search_time);
     printf("node explored: %d\n", node_explored);
