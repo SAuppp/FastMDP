@@ -17,6 +17,8 @@ int node_explored = 0;
 // todo: 根据数据是整数还是浮点数决定 tol
 double tol = 1e-5;
 
+vector<vector<vector<double>>> z_unsel_table;
+
 void read_instance(const string& path) {
     fstream in(path);
     if (!in.is_open()) {
@@ -104,43 +106,41 @@ vector<int> heuristic() {
 
 double upper_bound(const vector<int>& C) {
     double z1 = 0.0;
-    int selected = C.size();
-    for (int i = 0; i < selected; i++) {
-        for (int j = i + 1; j < selected; j++) {
+    int k = C.size();
+    for (int i = 0; i < k; i++) {
+        for (int j = i + 1; j < k; j++) {
             z1 += mat[C[i]][C[j]];
         }
     }
 
-    int first_unselected;
-    if (C.empty()) {
-        first_unselected = 0;
-    } else {
-        first_unselected = C.back() + 1;
-    }
+    int start = (k == 0) ? 0 : C.back() + 1;
 
     vector<double> z;
-    for (int i = first_unselected; i < n; i++) {
+    for (int i = start; i < n; i++) {
         double z_sel = 0.0;
         for (int j : C) {
             z_sel += mat[i][j];
         }
+        if (z_unsel_table[start][k][i] < 0.0) {
+            vector<double> d_unsel;
+            for (int j = start; j < n; j++) {
+                if (j == i) continue;
+                d_unsel.push_back(mat[i][j]);
+            }
+            sort(d_unsel.begin(), d_unsel.end(), greater<>());
+            double z_unsel = 0.0;
+            for (int i = 0; i < m - k - 1; i++) {
+                z_unsel += d_unsel[i];
+            }
+            z_unsel_table[start][k][i] = 0.5 * z_unsel;
+        }
 
-        vector<double> d_unsel;
-        for (int j = first_unselected; j < n; j++) {
-            if (j == i) continue;
-            d_unsel.push_back(mat[i][j]);
-        }
-        sort(d_unsel.begin(), d_unsel.end(), greater<>());
-        double z_unsel = 0.0;
-        for (int i = 0; i < m - selected - 1; i++) {
-            z_unsel += d_unsel[i];
-        }
-        z.push_back(z_sel + 0.5 * z_unsel);
+        z.push_back(z_sel + z_unsel_table[start][k][i]);
     }
 
     sort(z.begin(), z.end(), greater<>());
     double upper23 = 0.0;
-    for (int i = 0; i < m - selected; i++) {
+    for (int i = 0; i < m - k; i++) {
         upper23 += z[i];
     }
 
@@ -166,13 +166,8 @@ void search(vector<int>& C) {
         return;
     }
 
-    int start;
     int k = C.size();
-    if (k == 0) {
-        start = 0;
-    } else {
-        start = C.back() + 1;
-    }
+    int start = (k == 0) ? 0 : C.back() + 1;
 
     for (int i = start; i < n - (m - k) + 1; i++) {
         C.push_back(i);
@@ -183,6 +178,7 @@ void search(vector<int>& C) {
 
 void start_search() {
     // todo: reorder
+    z_unsel_table.resize(n, vector<vector<double>>(n, vector<double>(n, -1.0)));
     vector<int> C;
     search(C);
 }
