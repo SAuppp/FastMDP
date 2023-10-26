@@ -8,6 +8,7 @@ using namespace std;
 int n;
 int m;
 vector<vector<double>> mat;
+vector<vector<double>> mat_original;
 
 double start_time;
 vector<int> best;
@@ -18,6 +19,8 @@ vector<double> d_max;
 vector<double> d_min;
 
 int dominate_work_count = 0;
+
+vector<int> order;
 
 // todo: 根据数据是整数还是浮点数决定 tol
 double tol = 1e-5;
@@ -43,7 +46,19 @@ void read_instance(const string& path) {
             mat[s][t] = mat[t][s] = d;
         }
     }
+    mat_original = mat;
     in.close();
+}
+
+double get_obj_original(const vector<int>& sol) {
+    assert(sol.size() == m);
+    double total_distance = 0.0;
+    for (int i = 0; i < m; i++) {
+        for (int j = i + 1; j < m; j++) {
+            total_distance += mat_original[sol[i]][sol[j]];
+        }
+    }
+    return total_distance;
 }
 
 double get_obj(const vector<int>& sol) {
@@ -84,7 +99,7 @@ bool validate(const vector<int>& sol, double expected) {
         exists[i] = true;
     }
 
-    double obj = get_obj(sol);
+    double obj = get_obj_original(sol);
 
     if (!double_eq(obj, expected, tol)) {
         printf("obj: %f, expected: %f\n", obj, expected);
@@ -101,6 +116,14 @@ vector<int> heuristic() {
         sol.push_back(i);
     }
     return sol;
+}
+
+vector<int> restore_solution(const vector<int>& C) {
+    vector<int> C1;
+    for (int i : C) {
+        C1.push_back(order[i]);
+    }
+    return C1;
 }
 
 double upper_bound(const vector<int>& C) {
@@ -153,7 +176,7 @@ void search(vector<int>& C) {
         double current_obj = get_obj(C);
         if (current_obj > lb) {
             lb = current_obj;
-            best = C;
+            best = restore_solution(C);
             printf("time: %.2f, node: %d, lb: %.3f\n", time(), node_explored,
                    lb);
         }
@@ -213,10 +236,35 @@ void compute_d_max_min() {
     }
 }
 
+void reorder() {
+    order.resize(n);
+    iota(order.begin(), order.end(), 0);
+    sort(order.begin(), order.end(), [&](int i, int j) {
+        return d_max[i] > d_max[j];
+    });
+
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            mat[i][j] = mat_original[order[i]][order[j]];
+        }
+    }
+
+    // update d_max d_min
+    vector<double> d_max1(n);
+    vector<double> d_min1(n);
+    for (int i = 0; i < n; i++) {
+        d_max1[i] = d_max[order[i]];
+        d_min1[i] = d_min[order[i]];
+    }
+
+    d_max = d_max1;
+    d_min = d_min1;
+}
+
 void start_search() {
-    // todo: reorder
     z_unsel_table.resize(n, vector<vector<double>>(n, vector<double>(n, -1.0)));
     compute_d_max_min();
+    reorder();
     vector<int> C;
     search(C);
 }
@@ -243,7 +291,7 @@ int main(int argc, char** argv) {
     double heuristic_start = clock();
     best = heuristic();
     double heuristic_time = (clock() - start) / CLOCKS_PER_SEC;
-    lb = get_obj(best);
+    lb = get_obj_original(best);
     printf("lb: %f\n", lb);
     printf("heuristic time: %.3f\n", heuristic_time);
 
