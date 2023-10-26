@@ -14,6 +14,11 @@ vector<int> best;
 double lb;
 int node_explored = 0;
 
+vector<double> d_max;
+vector<double> d_min;
+
+int dominate_work_count = 0;
+
 // todo: 根据数据是整数还是浮点数决定 tol
 double tol = 1e-5;
 
@@ -64,6 +69,10 @@ double get_obj(const vector<int>& sol) {
 
 bool double_eq(double a, double b, double tol) {
     return abs(a - b) <= abs(b) * tol + tol;
+}
+
+bool double_gt(double a, double b, double tol) {
+    return (a - b) > abs(b) * tol + tol;
 }
 
 bool validate(const vector<int>& sol, double expected) {
@@ -166,6 +175,23 @@ void search(vector<int>& C) {
         return;
     }
 
+    if (C.size()) {
+        int v = C.back();
+        // check if there is an unselected vertex u
+        // with d_min[u] >  d_max[v]
+        vector<bool> exists(v + 1, false);
+        for (int u : C) {
+            assert(u <= v);
+            exists[u] = true;
+        }
+        for (int u = 0; u < v; u++) {
+            if (!exists[u] && double_gt(d_min[u], d_max[v], tol)) {
+                dominate_work_count++;
+                return;
+            }
+        }
+    }
+
     int k = C.size();
     int start = (k == 0) ? 0 : C.back() + 1;
 
@@ -176,9 +202,31 @@ void search(vector<int>& C) {
     }
 }
 
+void compute_d_max_min() {
+    d_max.resize(n);
+    d_min.resize(n);
+    for (int i = 0; i < n; i++) {
+        vector<double> dis;
+        for (int j = 0; j < n; j++) {
+            if (j == i) continue;
+            dis.push_back(mat[i][j]);
+        }
+        sort(dis.begin(), dis.end());
+        double d_min_sum = 0.0;
+        double d_max_sum = 0.0;
+        for (int j = 0; j < m - 1; j++) {
+            d_min_sum += dis[j];
+            d_max_sum += dis[dis.size() - 1 - j];
+        }
+        d_min[i] = d_min_sum;
+        d_max[i] = d_max_sum;
+    }
+}
+
 void start_search() {
     // todo: reorder
     z_unsel_table.resize(n, vector<vector<double>>(n, vector<double>(n, -1.0)));
+    compute_d_max_min();
     vector<int> C;
     search(C);
 }
@@ -215,6 +263,7 @@ int main(int argc, char** argv) {
     printf("search time: %.3f\n", search_time);
     printf("total time: %.3f\n", heuristic_time + search_time);
     printf("node explored: %d\n", node_explored);
+    printf("dominate work count: %d\n", dominate_work_count);
     printf("opt: %f\n", lb);
 
     validate(best, lb);
