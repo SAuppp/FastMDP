@@ -13,7 +13,7 @@ vector<vector<double>> mat_original;
 double start_time;
 vector<int> best;
 double lb;
-int node_explored = 0;
+uint64_t node_explored = 0;
 
 vector<double> d_max;
 vector<double> d_min;
@@ -177,7 +177,7 @@ void search(vector<int>& C) {
         if (current_obj > lb) {
             lb = current_obj;
             best = restore_solution(C);
-            printf("time: %.2f, node: %d, lb: %.3f\n", time(), node_explored,
+            printf("time: %.2f, node: %lu, lb: %.3f\n", time(), node_explored,
                    lb);
             fflush(stdout);
         }
@@ -300,7 +300,7 @@ int main(int argc, char** argv) {
     double search_time = (clock() - start_time) / CLOCKS_PER_SEC;
     printf("search time: %.3f\n", search_time);
     printf("total time: %.3f\n", heuristic_time + search_time);
-    printf("node explored: %d\n", node_explored);
+    printf("node explored: %lu\n", node_explored);
     printf("dominate work count: %d\n", dominate_work_count);
     printf("opt: %f\n", lb);
 
