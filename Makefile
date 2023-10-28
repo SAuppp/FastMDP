@@ -3,3 +3,6 @@ ilp: ilp.cpp
 
 bbmax: bbmax.cpp
 	g++ -O3 -o bbmax bbmax.cpp
+
+solver1: solver1.cpp
+	g++ -O3 -o solver1 solver1.cpp
