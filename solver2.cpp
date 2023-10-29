@@ -189,14 +189,8 @@ vector<int> getBranches(const vector<int>& C, const vector<int>& S) {
             top_k_t top_k_star(k - 2);
             for (int j = 0; j < P.size(); j++) {
                 int v = P[j];
-                double theta = top_k[j].threshold();
-                if (mat[v_star][v] <= theta) {
-                    // no need to insert to top_k[j]
-                    top_k_star.insert(max(0.0, 2 * mat[v_star][v] - theta));
-                } else {
-                    top_k[j].insert(mat[v_star][v]);
-                    top_k_star.insert(mat[v_star][v]);
-                }
+                top_k[j].insert(mat[v_star][v]);
+                top_k_star.insert(mat[v_star][v]);
             }
             top_k.push_back(top_k_star);
             P.push_back(v_star);
