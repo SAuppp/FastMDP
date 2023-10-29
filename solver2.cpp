@@ -229,11 +229,11 @@ vector<int> getBranches(const vector<int>& C, const vector<int>& S) {
             sigma[j] = vertex_weight[v] + mat[v_star][v] + 0.5 * top_k[j].sum;
         }
 
-        sort(sigma.begin(), sigma.end(), greater<>());
+        nth_element(sigma.begin(), sigma.end() - (k - 1), sigma.end());
 
         double upper = C_weight + vertex_weight[v_star];
         for (int j = 0; j < k - 1; j++) {
-            upper += sigma[j];
+            upper += sigma[P.size() - 1 - j];
         }
 
         if (upper <= lb) {
