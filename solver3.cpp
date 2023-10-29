@@ -131,24 +131,27 @@ vector<int> getBranches(const vector<int>& C, const vector<int>& S) {
         vector<double> sigma(P.size());
         for (int j = 0; j < P.size(); j++) {
             int v = P[j];
-            if (z_unsel_table[k - 1][v_star][v] < 0.0) {
-                vector<double> d_unsel;
-                for (int s = 0; s < index_reordered[v_star]; s++) {
-                    int u = order[s];
-                    if (u == v) continue;
-                    d_unsel.push_back(mat[u][v]);
-                }
-                // nth_element(d_unsel.begin(), d_unsel.end() - (k - 2),
-                // d_unsel.end());
-                sort(d_unsel.begin(), d_unsel.end());
-                double z_unsel = 0.0;
-                for (int i = 0; i < k - 2; i++) {
-                    z_unsel += d_unsel[d_unsel.size() - 1 - i];
-                }
-                z_unsel_table[k - 1][v_star][v] = 0.5 * z_unsel;
-            }
+            // if (z_unsel_table[k - 1][v_star][v] < 0.0) {
+            //     vector<double> d_unsel;
+            //     for (int s = 0; s < index_reordered[v_star]; s++) {
+            //         int u = order[s];
+            //         if (u == v) continue;
+            //         d_unsel.push_back(mat[u][v]);
+            //     }
+            //     // nth_element(d_unsel.begin(), d_unsel.end() - (k - 2),
+            //     // d_unsel.end());
+            //     sort(d_unsel.begin(), d_unsel.end());
+            //     double z_unsel = 0.0;
+            //     for (int i = 0; i < k - 2; i++) {
+            //         z_unsel += d_unsel[d_unsel.size() - 1 - i];
+            //     }
+            //     z_unsel_table[k - 1][v_star][v] = 0.5 * z_unsel;
+            // }
+            // assert(index_reordered[v] < index_reordered[v_star]);
+            // assert(k - 1 <= index_reordered[v_star]);
+            // assert(z_unsel_table[v][v_star][k - 1] >= 0.0);
             sigma[j] = vertex_weight[v] + mat[v_star][v] +
-                       z_unsel_table[k - 1][v_star][v];
+                       z_unsel_table[v][v_star][k - 1];
         }
 
         nth_element(sigma.begin(), sigma.end() - (k - 1), sigma.end());
@@ -226,6 +229,44 @@ vector<int> reorder() {
     return S;
 }
 
+void fill_table() {
+    for (int i = 0; i < n; i++) {
+        int u = order[i];
+        vector<double> d_unsel;
+        for (int j = 0; j < i; j++) {
+            int v = order[j];
+            d_unsel.push_back(mat[u][v]);
+        }
+        sort(d_unsel.begin(), d_unsel.end());
+        for (int j = i + 1; j < n; j++) {
+            int v = order[j];
+            double d = (v == u) ? 0.0 : mat[u][order[j - 1]];
+            if (d_unsel.empty() || d >= d_unsel.back()) {
+                d_unsel.push_back(d);
+            } else {
+                d_unsel.push_back(0.0);
+                int s = d_unsel.size() - 2;
+                for (; s >= 0 && d_unsel[s] > d; s--) {
+                    d_unsel[s + 1] = d_unsel[s];
+                }
+                d_unsel[s + 1] = d;
+            }
+
+            for (int i = 0; i < d_unsel.size() - 1; i++) {
+                assert(d_unsel[i] <= d_unsel[i + 1]);
+            }
+
+            double sum = 0.0;
+            z_unsel_table[u][v][0] = 0.0;
+            z_unsel_table[u][v][1] = 0.0;
+            for (int k = 2; k <= min(m, j); k++) {
+                sum += d_unsel[d_unsel.size() - (k - 1)];
+                z_unsel_table[u][v][k] = 0.5 * sum;
+            }
+        }
+    }
+}
+
 void start_search() {
     z_unsel_table.resize(n, vector<vector<double>>(n, vector<double>(n, -1.0)));
     vector<int> C;
@@ -237,6 +278,7 @@ void start_search() {
     for (int i = 0; i < n; i++) {
         index_reordered[order[i]] = i;
     }
+    fill_table();
     search(C, S);
 }
 
