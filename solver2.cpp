@@ -96,13 +96,13 @@ struct top_k_t {
     double sum = 0.0;
     int size = 0;
     int k = -1;
-    vector<double> arr;
-    double min_val;
-    double min_index = -1;
+
+    // https://www.geeksforgeeks.org/introduction-to-min-heap-data-structure/
+    vector<double> heap;
 
     top_k_t(int k) : k(k) {
         if (k > 0) {
-            arr.resize(k);
+            heap.resize(k);
         }
     }
 
@@ -110,21 +110,34 @@ struct top_k_t {
         if (k <= 0) return 0.0;
         if (size < k) {
             return sum + val;
-        } else if (val > min_val) {
-            return sum - min_val + val;
+        } else if (val > heap[0]) {
+            return sum - heap[0] + val;
         }
 
         return sum;
     }
 
-    void update_min() {
-        min_index = 0;
-        min_val = arr[0];
-        for (int i = 1; i < k; i++) {
-            if (arr[i] < min_val) {
-                min_val = arr[i];
-                min_index = i;
-            }
+    void heapify(int i) {
+        int smallest = i;
+        int left = 2 * i + 1;
+        int right = 2 * i + 2;
+        if (left < k && heap[left] < heap[smallest]) {
+            smallest = left;
+        }
+
+        if (right < k && heap[right] < heap[smallest]) {
+            smallest = right;
+        }
+
+        if (smallest != i) {
+            swap(heap[i], heap[smallest]);
+            heapify(smallest);
+        }
+    }
+
+    void heapify() {
+        for (int i = k / 2 - 1; i >= 0; i--) {
+            heapify(i);
         }
     }
 
@@ -132,115 +145,42 @@ struct top_k_t {
         if (k <= 0) return;
         if (size < k) {
             sum += val;
-            arr[size] = val;
+            heap[size] = val;
             size++;
 
             if (size == k) {
-                update_min();
+                heapify();
             }
-        } else if (val > min_val) {
-            sum += val - min_val;
-            arr[min_index] = val;
-            update_min();
+        } else if (val > heap[0]) {
+            sum += val - heap[0];
+            heap[0] = val;
+            int index = 0;
+            while (true) {
+                int left = 2 * index + 1;
+                int right = 2 * index + 2;
+                int smallest = index;
+                if (left < k && heap[left] < heap[smallest]) {
+                    smallest = left;
+                }
+                if (right < k && heap[right] < heap[smallest]) {
+                    smallest = right;
+                }
+                if (smallest == index) {
+                    break;
+                }
+
+                swap(heap[index], heap[smallest]);
+                index = smallest;
+            }
         }
     }
 
     double threshold() {
         if (size <= 0) return 0.0;
         assert(size == k);
-        return min_val;
+        return heap[0];
     }
 };
-
-// struct top_k_t {
-//     double sum = 0.0;
-//     int size = 0;
-//     int k = -1;
-
-//     // https://www.geeksforgeeks.org/introduction-to-min-heap-data-structure/
-//     vector<double> heap;
-
-//     top_k_t(int k) : k(k) {
-//         if (k > 0) {
-//             heap.resize(k);
-//         }
-//     }
-
-//     double check_insert(double val) {
-//         if (k <= 0) return 0.0;
-//         if (size < k) {
-//             return sum + val;
-//         } else if (val > heap[0]) {
-//             return sum - heap[0] + val;
-//         }
-
-//         return sum;
-//     }
-
-//     void heapify(int i) {
-//         int smallest = i;
-//         int left = 2 * i + 1;
-//         int right = 2 * i + 2;
-//         if (left < k && heap[left] < heap[smallest]) {
-//             smallest = left;
-//         }
-
-//         if (right < k && heap[right] < heap[smallest]) {
-//             smallest = right;
-//         }
-
-//         if (smallest != i) {
-//             swap(heap[i], heap[smallest]);
-//             heapify(smallest);
-//         }
-//     }
-
-//     void heapify() {
-//         for (int i = k / 2 - 1; i >= 0; i--) {
-//             heapify(i);
-//         }
-//     }
-
-//     void insert(double val) {
-//         if (k <= 0) return;
-//         if (size < k) {
-//             sum += val;
-//             heap[size] = val;
-//             size++;
-
-//             if (size == k) {
-//                 heapify();
-//             }
-//         } else if (val > heap[0]) {
-//             sum += val - heap[0];
-//             heap[0] = val;
-//             int index = 0;
-//             while (true) {
-//                 int left = 2 * index + 1;
-//                 int right = 2 * index + 2;
-//                 int smallest = index;
-//                 if (left < k && heap[left] < heap[smallest]) {
-//                     smallest = left;
-//                 }
-//                 if (right < k && heap[right] < heap[smallest]) {
-//                     smallest = right;
-//                 }
-//                 if (smallest == index) {
-//                     break;
-//                 }
-
-//                 swap(heap[index], heap[smallest]);
-//                 index = smallest;
-//             }
-//         }
-//     }
-
-//     double threshold() {
-//         if (size <= 0) return 0.0;
-//         assert(size == k);
-//         return heap[0];
-//     }
-// };
 
 vector<int> getBranches(const vector<int>& C, const vector<int>& S) {
     vector<int> P;
