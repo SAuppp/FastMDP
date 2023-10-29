@@ -6,3 +6,6 @@ bbmax: bbmax.cpp
 
 solver1: solver1.cpp
 	g++ -O3 -o solver1 solver1.cpp
+
+solver2: solver2.cpp
+	g++ -O3 -o solver2 solver2.cpp
