@@ -167,11 +167,9 @@ vector<int> getBranches(const vector<int>& C, const vector<int>& S) {
         int v_star = S[i];
 
         vector<double> sigma(P.size());
-        top_k_t top_k_star(k - 2);
         for (int j = 0; j < P.size(); j++) {
             int v = P[j];
             sigma[j] = vertex_weight[v] + mat[v_star][v] + 0.5 * top_k[j].sum;
-            top_k_star.insert(mat[v_star][v]);
         }
 
         sort(sigma.begin(), sigma.end(), greater<>());
@@ -182,9 +180,11 @@ vector<int> getBranches(const vector<int>& C, const vector<int>& S) {
         }
 
         if (upper <= lb) {
+            top_k_t top_k_star(k - 2);
             for (int j = 0; j < P.size(); j++) {
                 int v = P[j];
                 top_k[j].insert(mat[v_star][v]);
+                top_k_star.insert(mat[v_star][v]);
             }
             top_k.push_back(top_k_star);
             P.push_back(v_star);
