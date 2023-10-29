@@ -94,40 +94,69 @@ vector<int> heuristic() {
 
 struct top_k_t {
     double sum = 0.0;
+    int size = 0;
     int k = -1;
-    priority_queue<double, vector<double>, greater<double>> pq;
 
-    top_k_t(int k) : k(k) {}
+    // https://www.geeksforgeeks.org/introduction-to-min-heap-data-structure/
+    vector<double> heap;
 
-    // 返回插入后 sum 的值，但不真地插入
+    top_k_t(int k) : k(k) {
+        if (k > 0) {
+            heap.resize(k);
+        }
+    }
+
     double check_insert(double val) {
         if (k <= 0) return 0.0;
-        if (pq.size() + 1 <= k) {
+        if (size < k) {
             return sum + val;
-        } else if (val > pq.top()) {
-            return sum - pq.top() + val;
+        } else if (val > heap[0]) {
+            return sum - heap[0] + val;
         }
 
         return sum;
     }
 
-    // 插入一个新值，保留 top-k
     void insert(double val) {
         if (k <= 0) return;
-        if (pq.size() + 1 <= k) {
-            pq.push(val);
+        if (size < k) {
             sum += val;
-        } else if (val > pq.top()) {
-            sum += val - pq.top();
-            pq.push(val);
-            pq.pop();
+            heap[size] = val;
+            int index = size;
+            int parent = (index - 1) / 2;
+            while (index > 0 && heap[parent] > heap[index]) {
+                swap(heap[index], heap[parent]);
+                index = parent;
+                parent = (index - 1) / 2;
+            }
+            size++;
+        } else if (val > heap[0]) {
+            sum += val - heap[0];
+            heap[0] = val;
+            int index = 0;
+            while (true) {
+                int left = 2 * index + 1;
+                int right = 2 * index + 2;
+                int smallest = index;
+                if (left < k && heap[left] < heap[smallest]) {
+                    smallest = left;
+                }
+                if (right < k && heap[right] < heap[smallest]) {
+                    smallest = right;
+                }
+                if (smallest == index) {
+                    break;
+                }
+
+                swap(heap[index], heap[smallest]);
+                index = smallest;
+            }
         }
     }
 
     double threshold() {
-        if (k <= 0) return 0.0;
-        assert(pq.size() == k);
-        return pq.top();
+        if (size <= 0) return 0.0;
+        return heap[0];
     }
 };
 
