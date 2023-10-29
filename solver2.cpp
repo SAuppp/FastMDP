@@ -117,19 +117,40 @@ struct top_k_t {
         return sum;
     }
 
+    void heapify(int i) {
+        int smallest = i;
+        int left = 2 * i + 1;
+        int right = 2 * i + 2;
+        if (left < k && heap[left] < heap[smallest]) {
+            smallest = left;
+        }
+
+        if (right < k && heap[right] < heap[smallest]) {
+            smallest = right;
+        }
+
+        if (smallest != i) {
+            swap(heap[i], heap[smallest]);
+            heapify(smallest);
+        }
+    }
+
+    void heapify() {
+        for (int i = k / 2 - 1; i >= 0; i--) {
+            heapify(i);
+        }
+    }
+
     void insert(double val) {
         if (k <= 0) return;
         if (size < k) {
             sum += val;
             heap[size] = val;
-            int index = size;
-            int parent = (index - 1) / 2;
-            while (index > 0 && heap[parent] > heap[index]) {
-                swap(heap[index], heap[parent]);
-                index = parent;
-                parent = (index - 1) / 2;
-            }
             size++;
+
+            if (size == k) {
+                heapify();
+            }
         } else if (val > heap[0]) {
             sum += val - heap[0];
             heap[0] = val;
@@ -156,6 +177,7 @@ struct top_k_t {
 
     double threshold() {
         if (size <= 0) return 0.0;
+        assert(size == k);
         return heap[0];
     }
 };
