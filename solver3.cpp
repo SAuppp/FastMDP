@@ -131,25 +131,6 @@ vector<int> getBranches(const vector<int>& C, const vector<int>& S) {
         vector<double> sigma(P.size());
         for (int j = 0; j < P.size(); j++) {
             int v = P[j];
-            // if (z_unsel_table[k - 1][v_star][v] < 0.0) {
-            //     vector<double> d_unsel;
-            //     for (int s = 0; s < index_reordered[v_star]; s++) {
-            //         int u = order[s];
-            //         if (u == v) continue;
-            //         d_unsel.push_back(mat[u][v]);
-            //     }
-            //     // nth_element(d_unsel.begin(), d_unsel.end() - (k - 2),
-            //     // d_unsel.end());
-            //     sort(d_unsel.begin(), d_unsel.end());
-            //     double z_unsel = 0.0;
-            //     for (int i = 0; i < k - 2; i++) {
-            //         z_unsel += d_unsel[d_unsel.size() - 1 - i];
-            //     }
-            //     z_unsel_table[k - 1][v_star][v] = 0.5 * z_unsel;
-            // }
-            // assert(index_reordered[v] < index_reordered[v_star]);
-            // assert(k - 1 <= index_reordered[v_star]);
-            // assert(z_unsel_table[v][v_star][k - 1] >= 0.0);
             sigma[j] = vertex_weight[v] + mat[v_star][v] +
                        z_unsel_table[k - 1][v_star][v];
         }
