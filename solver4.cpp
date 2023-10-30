@@ -15,6 +15,11 @@ uint64_t node_explored = 0;
 
 double tol = 1e-5;
 
+// the weight of current partial clique
+double C_weight = 0.0;
+vector<double> vertex_weight;
+
+
 void read_instance(const string& path) {
     fstream in(path);
     if (!in.is_open()) {
@@ -137,14 +142,21 @@ void search(vector<int>& C, vector<int> S) {
         top_k_sum[u] = sum;
     }
 
-    vector<double> vertex_weight(n);
-    for (int v : S) {
-        double sum = 0.0;
-        for (int u : C) {
-            sum += mat[u][v];
-        }
-        vertex_weight[v] = sum;
-    }
+    // double C_weight = 0.0;
+    // for (int i = 0; i < C.size(); i++) {
+    //     for (int j = i + 1; j < C.size(); j++) {
+    //         C_weight += mat[C[i]][C[j]];
+    //     }
+    // }
+
+    // vector<double> vertex_weight(n);
+    // for (int v : S) {
+    //     double sum = 0.0;
+    //     for (int u : C) {
+    //         sum += mat[u][v];
+    //     }
+    //     vertex_weight[v] = sum;
+    // }
 
     vector<double> sigma(n);
     for (int i = 0; i < S.size(); i++) {
@@ -153,13 +165,6 @@ void search(vector<int>& C, vector<int> S) {
     }
 
     sort(S.begin(), S.end(), [&](int u, int v) { return sigma[u] > sigma[v]; });
-
-    double C_weight = 0.0;
-    for (int i = 0; i < C.size(); i++) {
-        for (int j = i + 1; j < C.size(); j++) {
-            C_weight += mat[C[i]][C[j]];
-        }
-    }
 
     double upper = C_weight;
     for (int i = 0; i < k - 1; i++) {
@@ -173,14 +178,24 @@ void search(vector<int>& C, vector<int> S) {
         if (upper <= lb) break;
 
         C.push_back(u);
+        C_weight += vertex_weight[u];
+
         vector<int> S1;
         for (int j = i + 1; j < S.size(); j++) {
             int v = S[j];
             S1.push_back(v);
             d_sorted[v][index_sorted[v][u]] = -1.0;
+            vertex_weight[v] += mat[u][v];
         }
+
         search(C, S1);
+
         C.pop_back();
+        C_weight -= vertex_weight[u];
+        for (int j = i + 1; j < S.size(); j++) {
+            int v = S[j];
+            vertex_weight[v] -= mat[u][v];
+        }
 
         upper -= sigma[S[i]];
     }
@@ -194,7 +209,10 @@ void search(vector<int>& C, vector<int> S) {
     }
 }
 
-void preprocess() {
+void init() {
+    C_weight = 0.0;
+    vertex_weight.resize(n, 0.0);
+
     d_sorted.resize(n, vector<double>(n));
     index_sorted.resize(n, vector<int>(n));
 
@@ -218,8 +236,7 @@ void preprocess() {
 }
 
 void start_search() {
-    preprocess();
-    printf("time: %.3f, preprocess done\n", time());
+    init();
     vector<int> C;
     vector<int> S(n);
     iota(S.begin(), S.end(), 0);
