@@ -143,21 +143,8 @@ double upper_bound(const vector<int>& C) {
         for (int j : C) {
             z_sel += mat[i][j];
         }
-        if (z_unsel_table[start][k][i] < 0.0) {
-            vector<double> d_unsel;
-            for (int j = start; j < n; j++) {
-                if (j == i) continue;
-                d_unsel.push_back(mat[i][j]);
-            }
-            sort(d_unsel.begin(), d_unsel.end(), greater<>());
-            double z_unsel = 0.0;
-            for (int i = 0; i < k - 1; i++) {
-                z_unsel += d_unsel[i];
-            }
-            z_unsel_table[start][k][i] = 0.5 * z_unsel;
-        }
-
-        z.push_back(z_sel + z_unsel_table[start][k][i]);
+        assert(z_unsel_table[k][start][i] >= 0.0);
+        z.push_back(z_sel + z_unsel_table[k][start][i]);
     }
 
     nth_element(z.begin(), z.end() - k, z.end());
@@ -240,9 +227,8 @@ void compute_d_max_min() {
 void reorder() {
     order.resize(n);
     iota(order.begin(), order.end(), 0);
-    sort(order.begin(), order.end(), [&](int i, int j) {
-        return d_max[i] > d_max[j];
-    });
+    sort(order.begin(), order.end(),
+         [&](int i, int j) { return d_max[i] > d_max[j]; });
 
     for (int i = 0; i < n; i++) {
         for (int j = 0; j < n; j++) {
@@ -262,10 +248,41 @@ void reorder() {
     d_min = d_min1;
 }
 
+void fill_table() {
+    for (int i = 0; i < n; i++) {
+        vector<double> d_unsel;
+        for (int j = n - 1; j > i; j--) {
+            d_unsel.push_back(mat[i][j]);
+        }
+        sort(d_unsel.begin(), d_unsel.end());
+        for (int j = i; j >= 0; j--) {
+            double d = (i == j) ? 0.0 : mat[i][j];
+            if (d_unsel.empty() || d >= d_unsel.back()) {
+                d_unsel.push_back(d);
+            } else {
+                d_unsel.push_back(0.0);
+                int s = d_unsel.size() - 2;
+                for (; s >= 0 && d_unsel[s] > d; s--) {
+                    d_unsel[s + 1] = d_unsel[s];
+                }
+                d_unsel[s + 1] = d;
+            }
+            double sum = 0.0;
+            z_unsel_table[0][j][i] = 0.0;
+            z_unsel_table[1][j][i] = 0.0;
+            for (int k = 2; k <= min(m, n - j); k++) {
+                sum += d_unsel[d_unsel.size() - (k - 1)];
+                z_unsel_table[k][j][i] = 0.5 * sum;
+            }
+        }
+    }
+}
+
 void start_search() {
     z_unsel_table.resize(n, vector<vector<double>>(n, vector<double>(n, -1.0)));
     compute_d_max_min();
     reorder();
+    fill_table();
     vector<int> C;
     search(C);
 }
