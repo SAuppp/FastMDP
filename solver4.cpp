@@ -18,7 +18,7 @@ double tol = 1e-5;
 // the weight of current partial clique
 double C_weight = 0.0;
 vector<double> vertex_weight;
-
+vector<double> top_k_sum;
 
 void read_instance(const string& path) {
     fstream in(path);
@@ -125,7 +125,6 @@ void search(vector<int>& C, vector<int> S) {
     // 对应的子问题下不存在可行解
     if (k > S.size()) return;
 
-    vector<double> top_k_sum(n);
     for (int u : S) {
         double sum = 0.0;
         if (k - 1 >= 1) {
@@ -141,22 +140,6 @@ void search(vector<int>& C, vector<int> S) {
 
         top_k_sum[u] = sum;
     }
-
-    // double C_weight = 0.0;
-    // for (int i = 0; i < C.size(); i++) {
-    //     for (int j = i + 1; j < C.size(); j++) {
-    //         C_weight += mat[C[i]][C[j]];
-    //     }
-    // }
-
-    // vector<double> vertex_weight(n);
-    // for (int v : S) {
-    //     double sum = 0.0;
-    //     for (int u : C) {
-    //         sum += mat[u][v];
-    //     }
-    //     vertex_weight[v] = sum;
-    // }
 
     vector<double> sigma(n);
     for (int i = 0; i < S.size(); i++) {
@@ -212,6 +195,7 @@ void search(vector<int>& C, vector<int> S) {
 void init() {
     C_weight = 0.0;
     vertex_weight.resize(n, 0.0);
+    top_k_sum.resize(n);
 
     d_sorted.resize(n, vector<double>(n));
     index_sorted.resize(n, vector<int>(n));
