@@ -19,6 +19,7 @@ double tol = 1e-5;
 double C_weight = 0.0;
 vector<double> vertex_weight;
 vector<double> top_k_sum;
+vector<int> top_k_pos;
 
 void read_instance(const string& path) {
     fstream in(path);
@@ -125,22 +126,6 @@ void search(vector<int>& C, vector<int> S) {
     // 对应的子问题下不存在可行解
     if (k > S.size()) return;
 
-    for (int u : S) {
-        double sum = 0.0;
-        if (k - 1 >= 1) {
-            int count = 0;
-            for (double d : d_sorted[u]) {
-                if (d < 0.0) continue;
-                sum += d;
-                count++;
-                if (count == k - 1) break;
-            }
-            assert(count == k - 1);
-        }
-
-        top_k_sum[u] = sum;
-    }
-
     vector<double> sigma(n);
     for (int i = 0; i < S.size(); i++) {
         int u = S[i];
@@ -148,6 +133,16 @@ void search(vector<int>& C, vector<int> S) {
     }
 
     sort(S.begin(), S.end(), [&](int u, int v) { return sigma[u] > sigma[v]; });
+
+    // 目前是 top-(k-1) sum
+    // 我们将其修改为 top-(k-2) sum
+    for (int u : S) {
+        int i = top_k_pos[u];
+        top_k_sum[u] -= d_sorted[u][i];
+        i--;
+        while (i >= 0 && d_sorted[u][i] < 0.0) i--;
+        top_k_pos[u] = i;
+    }
 
     double upper = C_weight;
     for (int i = 0; i < k - 1; i++) {
@@ -168,6 +163,12 @@ void search(vector<int>& C, vector<int> S) {
             int v = S[j];
             S1.push_back(v);
             d_sorted[v][index_sorted[v][u]] = -1.0;
+            if (index_sorted[v][u] <= top_k_pos[v]) {
+                int pos = top_k_pos[v] + 1;
+                while (pos < 0.0) pos++;
+                top_k_pos[v] = pos;
+                top_k_sum[v] += d_sorted[v][pos] - mat[u][v];
+            }
             vertex_weight[v] += mat[u][v];
         }
 
@@ -188,7 +189,20 @@ void search(vector<int>& C, vector<int> S) {
         for (int s = j + 1; s < S.size(); s++) {
             int v = S[s];
             d_sorted[v][index_sorted[v][u]] = mat[u][v];
+            if (index_sorted[v][u] <= top_k_pos[v]) {
+                top_k_sum[v] += mat[u][v] - d_sorted[v][top_k_pos[v]];
+                int pos = top_k_pos[v] - 1;
+                while (d_sorted[v][pos] < 0.0) pos--;
+                top_k_pos[v] = pos;
+            }
         }
+    }
+
+    for (int u : S) {
+        int i = top_k_pos[u] + 1;
+        while (d_sorted[u][i] < 0.0) i++;
+        top_k_pos[u] = i;
+        top_k_sum[u] += d_sorted[u][i];
     }
 }
 
@@ -196,6 +210,7 @@ void init() {
     C_weight = 0.0;
     vertex_weight.resize(n, 0.0);
     top_k_sum.resize(n);
+    top_k_pos.resize(n);
 
     d_sorted.resize(n, vector<double>(n));
     index_sorted.resize(n, vector<int>(n));
@@ -216,6 +231,15 @@ void init() {
         for (int i = 0; i < n; i++) {
             d_arr[i] = mat[u][order[i]];
         }
+    }
+
+    for (int u = 0; u < n; u++) {
+        double sum = 0.0;
+        for (int i = 0; i < m - 1; i++) {
+            sum += d_sorted[u][i];
+        }
+        top_k_sum[u] = sum;
+        top_k_pos[u] = m - 2;
     }
 }
 
