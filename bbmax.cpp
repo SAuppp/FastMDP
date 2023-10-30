@@ -160,10 +160,10 @@ double upper_bound(const vector<int>& C) {
         z.push_back(z_sel + z_unsel_table[start][k][i]);
     }
 
-    sort(z.begin(), z.end(), greater<>());
+    nth_element(z.begin(), z.end() - (m - k), z.end());
     double upper23 = 0.0;
     for (int i = 0; i < m - k; i++) {
-        upper23 += z[i];
+        upper23 += z[z.size() - 1 - i];
     }
 
     return z1 + upper23;
