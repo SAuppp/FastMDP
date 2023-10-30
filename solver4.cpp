@@ -5,6 +5,9 @@ int n;
 int m;
 vector<vector<double>> mat;
 
+vector<vector<double>> d_sorted;
+vector<vector<int>> index_sorted;
+
 double start_time;
 vector<int> best;
 double lb;
@@ -32,6 +35,9 @@ void read_instance(const string& path) {
         }
     }
     in.close();
+    for (int i = 0; i < n; i++) {
+        mat[i][i] = -1.0;
+    }
 }
 
 double get_obj(const vector<int>& sol) {
@@ -184,6 +190,7 @@ struct top_k_t {
 
 void search(vector<int>& C, vector<int> S) {
     node_explored++;
+    // printf("node: %lu\n", node_explored);
 
     // k 为还需要加入的点的个数
     int k = m - C.size();
@@ -204,16 +211,21 @@ void search(vector<int>& C, vector<int> S) {
     // 对应的子问题下不存在可行解
     if (k > S.size()) return;
 
-    // 计算 S 中每个顶点的 sigma
-    vector<top_k_t> top_k(S.size(), top_k_t(k - 1));
-    for (int i = 0; i < S.size(); i++) {
-        int u = S[i];
-        for (int j = 0; j < S.size(); j++) {
-            int v = S[j];
-            if (u != v) {
-                top_k[i].insert(mat[u][v]);
+    vector<double> top_k_sum(n);
+    for (int u : S) {
+        double sum = 0.0;
+        if (k - 1 >= 1) {
+            int count = 0;
+            for (double d : d_sorted[u]) {
+                if (d < 0.0) continue;
+                sum += d;
+                count++;
+                if (count == k - 1) break;
             }
+            assert(count == k - 1);
         }
+
+        top_k_sum[u] = sum;
     }
 
     vector<double> vertex_weight(n);
@@ -228,7 +240,7 @@ void search(vector<int>& C, vector<int> S) {
     vector<double> sigma(n);
     for (int i = 0; i < S.size(); i++) {
         int u = S[i];
-        sigma[u] = vertex_weight[u] + 0.5 * top_k[i].sum;
+        sigma[u] = vertex_weight[u] + 0.5 * top_k_sum[u];
     }
 
     sort(S.begin(), S.end(), [&](int u, int v) { return sigma[u] > sigma[v]; });
@@ -245,7 +257,8 @@ void search(vector<int>& C, vector<int> S) {
         int u = S[i];
         upper += sigma[u];
     }
-    for (int i = 0; i < S.size() - (k - 1); i++) {
+    int i = 0;
+    for (; i < S.size() - (k - 1); i++) {
         int u = S[i];
         upper += sigma[S[i + k - 1]];
         if (upper <= lb) break;
@@ -253,16 +266,51 @@ void search(vector<int>& C, vector<int> S) {
         C.push_back(u);
         vector<int> S1;
         for (int j = i + 1; j < S.size(); j++) {
-            S1.push_back(S[j]);
+            int v = S[j];
+            S1.push_back(v);
+            d_sorted[v][index_sorted[v][u]] = -1.0;
         }
         search(C, S1);
         C.pop_back();
 
         upper -= sigma[S[i]];
     }
+
+    for (int j = i - 1; j >= 0; j--) {
+        int u = S[j];
+        for (int s = j + 1; s < S.size(); s++) {
+            int v = S[s];
+            d_sorted[v][index_sorted[v][u]] = mat[u][v];
+        }
+    }
+}
+
+void preprocess() {
+    d_sorted.resize(n, vector<double>(n));
+    index_sorted.resize(n, vector<int>(n));
+
+    vector<int> order(n);
+    iota(order.begin(), order.end(), 0);
+    for (int u = 0; u < n; u++) {
+        sort(order.begin(), order.end(),
+             [&](int v1, int v2) { return mat[u][v1] > mat[u][v2]; });
+
+        auto& index_arr = index_sorted[u];
+        for (int i = 0; i < n; i++) {
+            index_arr[order[i]] = i;
+        }
+
+        // d_arr[index_arr[v]] = mat[u][v]
+        auto& d_arr = d_sorted[u];
+        for (int i = 0; i < n; i++) {
+            d_arr[i] = mat[u][order[i]];
+        }
+    }
 }
 
 void start_search() {
+    preprocess();
+    printf("time: %.3f, preprocess done\n", time());
     vector<int> C;
     vector<int> S(n);
     iota(S.begin(), S.end(), 0);
