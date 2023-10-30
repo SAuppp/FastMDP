@@ -128,14 +128,14 @@ vector<int> restore_solution(const vector<int>& C) {
 
 double upper_bound(const vector<int>& C) {
     double z1 = 0.0;
-    int k = C.size();
-    for (int i = 0; i < k; i++) {
-        for (int j = i + 1; j < k; j++) {
+    int k = m - C.size();
+    for (int i = 0; i < C.size(); i++) {
+        for (int j = i + 1; j < C.size(); j++) {
             z1 += mat[C[i]][C[j]];
         }
     }
 
-    int start = (k == 0) ? 0 : C.back() + 1;
+    int start = (k == m) ? 0 : C.back() + 1;
 
     vector<double> z;
     for (int i = start; i < n; i++) {
@@ -151,7 +151,7 @@ double upper_bound(const vector<int>& C) {
             }
             sort(d_unsel.begin(), d_unsel.end(), greater<>());
             double z_unsel = 0.0;
-            for (int i = 0; i < m - k - 1; i++) {
+            for (int i = 0; i < k - 1; i++) {
                 z_unsel += d_unsel[i];
             }
             z_unsel_table[start][k][i] = 0.5 * z_unsel;
@@ -160,9 +160,9 @@ double upper_bound(const vector<int>& C) {
         z.push_back(z_sel + z_unsel_table[start][k][i]);
     }
 
-    nth_element(z.begin(), z.end() - (m - k), z.end());
+    nth_element(z.begin(), z.end() - k, z.end());
     double upper23 = 0.0;
-    for (int i = 0; i < m - k; i++) {
+    for (int i = 0; i < k; i++) {
         upper23 += z[z.size() - 1 - i];
     }
 
