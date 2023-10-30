@@ -165,7 +165,7 @@ void search(vector<int>& C, vector<int> S) {
             d_sorted[v][index_sorted[v][u]] = -1.0;
             if (index_sorted[v][u] <= top_k_pos[v]) {
                 int pos = top_k_pos[v] + 1;
-                while (pos < 0.0) pos++;
+                while (d_sorted[v][pos] < 0.0) pos++;
                 top_k_pos[v] = pos;
                 top_k_sum[v] += d_sorted[v][pos] - mat[u][v];
             }
