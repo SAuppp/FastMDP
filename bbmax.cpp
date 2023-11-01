@@ -147,10 +147,10 @@ double upper_bound(const vector<int>& C) {
         z.push_back(z_sel + z_unsel_table[k][start][i]);
     }
 
-    nth_element(z.begin(), z.end() - k, z.end());
     double upper23 = 0.0;
+    sort(z.begin(), z.end(), greater<>());
     for (int i = 0; i < k; i++) {
-        upper23 += z[z.size() - 1 - i];
+        upper23 += z[i];
     }
 
     return z1 + upper23;
@@ -172,7 +172,7 @@ void search(vector<int>& C) {
         return;
     }
 
-    if (upper_bound(C) <= lb * (1 - tol)) {
+    if (upper_bound(C) <= lb) {
         return;
     }
 
