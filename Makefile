@@ -15,3 +15,6 @@ solver3: solver3.cpp
 
 solver4: solver4.cpp
 	g++ -O3 -o solver4 solver4.cpp
+
+solver5: solver5.cpp
+	g++ -O3 -o solver5 solver5.cpp
