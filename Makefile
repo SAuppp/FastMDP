@@ -19,5 +19,8 @@ solver4: solver4.cpp
 solver5: solver5.cpp
 	g++ -O3 -o solver5 solver5.cpp
 
+solver6: solver6.cpp
+	g++ -O3 -o solver6 solver6.cpp
+
 test_bound: test_bound.cpp
 	g++ -O3 -o test_bound test_bound.cpp
