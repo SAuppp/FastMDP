@@ -322,6 +322,101 @@ void update_rho1() {
     }
 }
 
+void update_rho2() {
+    int k = m;
+
+    vector<int> candidate(n);
+    iota(candidate.begin(), candidate.end(), 0);
+
+    vector<double> sigma(n);
+    vector<int> order_in_rho(n);
+    iota(order_in_rho.begin(), order_in_rho.end(), 0);
+    vector<double> threshold(n);
+    vector<double> threshold1(n);
+
+    int iter = 0;
+    while (candidate.size()) {
+        iter++;
+
+        // 计算 sigma
+        for (int u = 0; u < n; u++) {
+            vector<double> rho1 = rho[u];
+            sort(rho1.begin(), rho1.end(), greater<>());
+            double sum = 0.0;
+            for (int i = 0; i < k - 1; i++) {
+                sum += rho1[i];
+            }
+            sigma[u] = sum;
+            threshold[u] = rho1[k - 2];
+            threshold1[u] = rho1[k - 1];
+        }
+
+        sort(candidate.begin(), candidate.end(),
+             [&](int u, int v) { return sigma[u] < sigma[v]; });
+
+        vector<double> sigma1 = sigma;
+        sort(sigma1.begin(), sigma1.end(), greater<>());
+        double sigma_threshold = sigma1[k - 1];
+        double sigma_threshold1 = sigma1[k];
+        double upper = 0.0;
+        for (int i = 0; i < k; i++) {
+            upper += sigma1[i];
+        }
+
+        int u = candidate.back();
+        if (sigma[u] < sigma_threshold) break;
+
+        sort(order_in_rho.begin(), order_in_rho.end(),
+             [&](int v1, int v2) { return rho[u][v1] > rho[u][v2]; });
+
+        bool success = false;
+        for (int i = 0; i < k - 1; i++) {
+            int v = order_in_rho[i];
+
+            // 看看能不能将 rho[u][v] 分配一些到 rho[v][u] 上去
+            if (sigma[v] >= sigma_threshold && rho[v][u] >= threshold[v])
+                continue;
+
+            double delta = min(rho[u][v], rho[u][v] - threshold1[u]);
+            delta = min(delta, sigma[u] - sigma_threshold1);
+
+            if (sigma[v] >= sigma_threshold) {
+                delta = min(delta, threshold[v] - rho[v][u]);
+            } else {
+                // sigma[v] 不在 top-k
+                if (rho[v][u] >= threshold[v]) {
+                    delta = min(delta, sigma_threshold - sigma[v]);
+                } else {
+                    delta = min(delta, sigma_threshold - sigma[v] +
+                                           threshold[v] - rho[v][u]);
+                }
+            }
+
+            if (delta > 0) {
+                rho[u][v] -= delta;
+                rho[v][u] += delta;
+                success = true;
+                break;
+            }
+        }
+
+        if (!success) {
+            candidate.pop_back();
+        }
+    }
+
+    for (int u = 0; u < n; u++) {
+        rho[u][u] = -1.0;
+    }
+
+    for (int u = 0; u < n; u++) {
+        for (int v = 0; v < n; v++) {
+            if (u == v) continue;
+            assert(double_eq(rho[u][v] + rho[v][u], mat[u][v], tol));
+        }
+    }
+}
+
 void init() {
     C_weight = 0.0;
     vertex_weight.resize(n, 0.0);
@@ -341,7 +436,7 @@ void init() {
         rho[u][u] = -1.0;
     }
 
-    update_rho();
+    update_rho2();
 
     vector<int> order(n);
     iota(order.begin(), order.end(), 0);
