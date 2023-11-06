@@ -207,7 +207,7 @@ void search(vector<int>& C, vector<int> S) {
     }
 }
 
-void udpate_rho() {
+void update_rho() {
     int k = m;
 
     // 依次遍历 sigma 最大的点 v
@@ -255,6 +255,10 @@ void udpate_rho() {
     }
 
     for (int u = 0; u < n; u++) {
+        rho[u][u] = -1.0;
+    }
+
+    for (int u = 0; u < n; u++) {
         for (int v = 0; v < n; v++) {
             if (u == v) continue;
             assert(double_eq(rho[u][v] + rho[v][u], mat[u][v], tol));
@@ -269,6 +273,52 @@ void udpate_rho() {
             sum += rho1[rho1.size() - 1 - i];
         }
         assert(double_eq(sigma[u], sum, tol));
+    }
+}
+
+void update_rho1() {
+    // 每次选择 sigma 最高的，让它直接吸收后面所有边权
+    int k = m;
+
+    // 依次遍历 sigma 最大的点 v
+    // 从 v 的第 k 个位置开始吸收边权
+    vector<int> candidate(n);
+    iota(candidate.begin(), candidate.end(), 0);
+
+    vector<double> sigma(n);
+
+    while (candidate.size()) {
+        for (int u : candidate) {
+            vector<double> rho1 = rho[u];
+            sort(rho1.begin(), rho1.end());
+            double sum = 0.0;
+            for (int i = 0; i < k - 1; i++) {
+                sum += rho1[rho1.size() - 1 - i];
+            }
+            sigma[u] = sum;
+        }
+        sort(candidate.begin(), candidate.end(),
+             [&](int u, int v) { return sigma[u] < sigma[v]; });
+
+        int u = candidate.back();
+        for (int i = candidate.size() - 2; i >= 0; i--) {
+            int v = candidate[i];
+            rho[u][v] += rho[v][u];
+            rho[v][u] = 0.0;
+        }
+
+        candidate.pop_back();
+    }
+
+    for (int u = 0; u < n; u++) {
+        rho[u][u] = -1.0;
+    }
+
+    for (int u = 0; u < n; u++) {
+        for (int v = 0; v < n; v++) {
+            if (u == v) continue;
+            assert(double_eq(rho[u][v] + rho[v][u], mat[u][v], tol));
+        }
     }
 }
 
@@ -291,8 +341,8 @@ void init() {
         rho[u][u] = -1.0;
     }
 
-    udpate_rho();
-    
+    update_rho1();
+
     vector<int> order(n);
     iota(order.begin(), order.end(), 0);
     for (int u = 0; u < n; u++) {
