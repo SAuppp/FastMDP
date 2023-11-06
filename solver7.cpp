@@ -138,7 +138,7 @@ void search(vector<int>& C, vector<int> S) {
         int u_selected = -1;
         double max_sigma = -1.0;
 
-        for (int u = 0; u < n; u++) {
+        for (int u : S) {
             if (removed[u]) continue;
 
             double sigma = vertex_weight[u] + top_k_sum[u];
@@ -170,7 +170,7 @@ void search(vector<int>& C, vector<int> S) {
             upper -= sigma[v];
         }
 
-        for (int v = 0; v < n; v++) {
+        for (int v : S) {
             if (removed[v]) continue;
 
             d_sorted[v][index_sorted[v][u]] = -1.0;
@@ -215,7 +215,7 @@ void search(vector<int>& C, vector<int> S) {
         removed[u] = true;
 
         vector<int> S1;
-        for (int v = 0; v < n; v++) {
+        for (int v : S) {
             if (removed[v]) continue;
             S1.push_back(v);
             d_sorted[v][index_sorted[v][u]] = -1.0;
