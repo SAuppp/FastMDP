@@ -207,6 +207,71 @@ void search(vector<int>& C, vector<int> S) {
     }
 }
 
+void udpate_rho() {
+    int k = m;
+
+    // 依次遍历 sigma 最大的点 v
+    // 从 v 的第 k 个位置开始吸收边权
+    vector<int> candidate(n);
+    iota(candidate.begin(), candidate.end(), 0);
+
+    vector<double> sigma(n);
+
+    while (candidate.size()) {
+        // 找到 sigma 最大的那个
+        // 先计算 sigma 值
+        for (int u : candidate) {
+            vector<double> rho1 = rho[u];
+            sort(rho1.begin(), rho1.end());
+            double sum = 0.0;
+            for (int i = 0; i < k - 1; i++) {
+                sum += rho1[rho1.size() - 1 - i];
+            }
+            sigma[u] = sum;
+        }
+        sort(candidate.begin(), candidate.end(),
+             [&](int u, int v) { return sigma[u] < sigma[v]; });
+
+        int u = candidate.back();
+        vector<double> rho1 = rho[u];
+        sort(rho1.begin(), rho1.end());
+        // 找到第 k - 1 大的元素
+        double threshold = rho1[rho1.size() - 1 - (k - 2)];
+        // printf("%d:", u);
+        for (int i = candidate.size() - 2; i >= 0; i--) {
+            int v = candidate[i];
+            if (rho[u][v] >= threshold) continue;
+            // 可以将 rho[u][v] 增加至多到 threshold
+            double delta = min(threshold - rho[u][v], rho[v][u]);
+            rho[u][v] += delta;
+            rho[v][u] -= delta;
+            // if (delta > 0.0) {
+            // printf(" %.3f", delta);
+            // }
+        }
+        // printf("\n");
+
+        candidate.pop_back();
+    }
+
+    for (int u = 0; u < n; u++) {
+        for (int v = 0; v < n; v++) {
+            if (u == v) continue;
+            assert(double_eq(rho[u][v] + rho[v][u], mat[u][v], tol));
+        }
+    }
+
+    for (int u = 0; u < n; u++) {
+        vector<double> rho1 = rho[u];
+        sort(rho1.begin(), rho1.end());
+        double sum = 0.0;
+        for (int i = 0; i < k - 1; i++) {
+            sum += rho1[rho1.size() - 1 - i];
+        }
+        assert(double_eq(sigma[u], sum, tol));
+    }
+}
+
 void init() {
     C_weight = 0.0;
     vertex_weight.resize(n, 0.0);
