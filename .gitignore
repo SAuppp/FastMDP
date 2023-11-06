@@ -10,3 +10,4 @@ log
 ilp
 ilp[0-9]
 bbmax
+test_bound
