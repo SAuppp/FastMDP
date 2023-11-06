@@ -291,6 +291,8 @@ void init() {
         rho[u][u] = -1.0;
     }
 
+    udpate_rho();
+    
     vector<int> order(n);
     iota(order.begin(), order.end(), 0);
     for (int u = 0; u < n; u++) {
