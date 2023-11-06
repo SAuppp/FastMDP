@@ -142,6 +142,7 @@ void search(vector<int>& C, vector<int> S) {
             if (removed[u]) continue;
 
             double sigma = vertex_weight[u] + top_k_sum[u];
+
             if (sigma > max_sigma) {
                 max_sigma = sigma;
                 u_selected = u;
@@ -150,6 +151,7 @@ void search(vector<int>& C, vector<int> S) {
 
         if (u_selected == -1) {
             assert(T.size() == S.size());
+            break;
         }
 
         int u = u_selected;
@@ -173,10 +175,14 @@ void search(vector<int>& C, vector<int> S) {
         for (int v : S) {
             if (removed[v]) continue;
 
+            assert(index_sorted[v][u] < d_sorted[v].size());
             d_sorted[v][index_sorted[v][u]] = -1.0;
             if (index_sorted[v][u] <= top_k_pos[v]) {
                 int pos = top_k_pos[v] + 1;
-                while (pos < n && d_sorted[v][pos] < 0.0) pos++;
+                while (d_sorted[v][pos] < 0.0) {
+                    pos++;
+                    assert(pos < m + n);
+                }
                 top_k_pos[v] = pos;
                 top_k_sum[v] += d_sorted[v][pos] - mat[u][v];
             }
@@ -221,7 +227,7 @@ void search(vector<int>& C, vector<int> S) {
             d_sorted[v][index_sorted[v][u]] = -1.0;
             if (index_sorted[v][u] <= top_k_pos[v]) {
                 int pos = top_k_pos[v] + 1;
-                while (pos < n && d_sorted[v][pos] < 0.0) pos++;
+                while (d_sorted[v][pos] < 0.0) pos++;
                 top_k_pos[v] = pos;
                 top_k_sum[v] += d_sorted[v][pos] - mat[u][v];
             }
@@ -266,7 +272,7 @@ void init() {
     top_k_sum.resize(n);
     top_k_pos.resize(n);
 
-    d_sorted.resize(n, vector<double>(n + 1));
+    d_sorted.resize(n, vector<double>(n + m));
     index_sorted.resize(n, vector<int>(n));
 
     vector<int> order(n);
@@ -285,7 +291,9 @@ void init() {
         for (int i = 0; i < n; i++) {
             d_arr[i] = mat[u][order[i]];
         }
-        d_arr[n] = 0.0;
+        for (int i = n; i < n + m; i++) {
+            d_arr[i] = 0.0;
+        }
     }
 
     for (int u = 0; u < n; u++) {
