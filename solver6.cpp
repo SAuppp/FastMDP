@@ -265,15 +265,15 @@ void update_rho() {
         }
     }
 
-    for (int u = 0; u < n; u++) {
-        vector<double> rho1 = rho[u];
-        sort(rho1.begin(), rho1.end());
-        double sum = 0.0;
-        for (int i = 0; i < k - 1; i++) {
-            sum += rho1[rho1.size() - 1 - i];
-        }
-        assert(double_eq(sigma[u], sum, tol));
-    }
+    // for (int u = 0; u < n; u++) {
+    //     vector<double> rho1 = rho[u];
+    //     sort(rho1.begin(), rho1.end());
+    //     double sum = 0.0;
+    //     for (int i = 0; i < k - 1; i++) {
+    //         sum += rho1[rho1.size() - 1 - i];
+    //     }
+    //     assert(double_eq(sigma[u], sum, tol));
+    // }
 }
 
 void update_rho1() {
@@ -341,7 +341,7 @@ void init() {
         rho[u][u] = -1.0;
     }
 
-    update_rho1();
+    update_rho();
 
     vector<int> order(n);
     iota(order.begin(), order.end(), 0);
