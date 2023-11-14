@@ -270,11 +270,6 @@ void solve_sdp(const vector<int> &selected, const vector<int> &S,
         for (int i = 0; i < N; i++) {
             sol[i] = X.blocks[1].data.mat[ijtok(i + 1, i + 1, N + 1)];
         }
-        printf("sol:");
-        for (double v : sol) {
-            printf(" %.2f", v);
-        }
-        printf("\n");
         obj = (dobj + pobj) / 2;
     } else {
         printf("SDP failed.\n");
@@ -295,6 +290,7 @@ void search() {
     root.obj = 1e8;
     root.S.resize(n);
     iota(root.S.begin(), root.S.end(), 0);
+    pq.push(root);
 
     uint64_t node_explored = 0;
     while (pq.size()) {
@@ -303,15 +299,31 @@ void search() {
         search_node_t node = pq.top();
         pq.pop();
 
+        // todo: break
+        if (node.obj <= lb) continue;
+
         auto &C = node.C;
         auto &S = node.S;
+
+        printf("node: %lu, obj: %.3f\n", node_explored, node.obj);
+        printf("C:");
+        for (int u : C) {
+            printf(" %d", u);
+        }
+        printf("\n");
+        printf("S:");
+        for (int u : S) {
+            printf(" %d", u);
+        }
+        printf("\n");
+
         vector<double> sol;
         double obj;
         solve_sdp(node.C, node.S, sol, obj);
 
         // 找到最接近 0.5 的变量，如果都是 0，1 则已经得到整数解
         // 看看是不是更好
-        double min_delta = 0.5 - 1e-2;
+        double min_delta = 2.0;
         int u_selected = -1;
         for (int i = 0; i < S.size(); i++) {
             double val = sol[i];
@@ -322,44 +334,31 @@ void search() {
             }
         }
 
-        if (u_selected == -1) {
-            // integer solution
-            auto C1 = C;
-            for (int i = 0; i < S.size(); i++) {
-                if (abs(sol[i] - 1.0) < 1e-5) {
-                    C.push_back(S[i]);
-                }
-            }
-            assert(C.size() == m);
-            double obj1 = get_obj(C);
+        assert(u_selected != -1);
+
+        search_node_t node1;
+        search_node_t node2;
+        auto S1 = S;
+        S.erase(find(S.begin(), S.end(), u_selected));
+        node1.C = C;
+        node1.S = S;
+        node1.obj = obj;
+        node2.C = C;
+        node2.C.push_back(u_selected);
+        node2.S = S;
+        node2.obj = obj;
+        if (node1.S.size() >= m - node1.C.size()) {
+            pq.push(node1);
+        }
+        if (node2.C.size() == m) {
+            double obj1 = get_obj(node2.C);
             if (obj1 > lb) {
                 lb = obj1;
-                best = C1;
+                best = node2.C;
                 printf("node: %lu, lb: %.3f\n", node_explored, lb);
             }
-        } else {
-            search_node_t node1;
-            search_node_t node2;
-            auto S1 = S;
-            S.erase(find(S.begin(), S.end(), u_selected));
-            node1.C = C;
-            node1.S = S;
-            node2.C = C;
-            node2.C.push_back(u_selected);
-            node2.S = S;
-            if (node1.S.size() >= m - node1.C.size()) {
-                pq.push(node1);
-            }
-            if (node2.C.size() == m) {
-                double obj1 = get_obj(node2.C);
-                if (obj1 > lb) {
-                    lb = obj1;
-                    best = node2.C;
-                    printf("node: %lu, lb: %.3f\n", node_explored, lb);
-                }
-            } else if (node2.S.size() >= m - node2.C.size()) {
-                pq.push(node2);
-            }
+        } else if (node2.S.size() >= m - node2.C.size()) {
+            pq.push(node2);
         }
     }
 
