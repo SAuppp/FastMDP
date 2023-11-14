@@ -74,6 +74,8 @@ double get_obj(const vector<int> &sol) {
 }
 
 struct search_node_t {
+    uint64_t id;
+    uint64_t parent;
     double obj;
     vector<int> C;
     vector<int> S;
@@ -282,30 +284,29 @@ void search() {
     double lb = 0.0;
     vector<int> best;
 
+    uint64_t node_count = 0;
+
     auto cmp = [](search_node_t lhs, search_node_t rhs) {
         return lhs.obj < rhs.obj;
     };
     priority_queue<search_node_t, vector<search_node_t>, decltype(cmp)> pq(cmp);
     search_node_t root;
+    root.parent = 0;
+    root.id = ++node_count;
     root.obj = 1e8;
     root.S.resize(n);
     iota(root.S.begin(), root.S.end(), 0);
     pq.push(root);
 
-    uint64_t node_explored = 0;
     while (pq.size()) {
-        node_explored++;
-
         search_node_t node = pq.top();
         pq.pop();
-
-        // todo: break
-        if (node.obj <= lb) continue;
 
         auto &C = node.C;
         auto &S = node.S;
 
-        printf("node: %lu, obj: %.3f\n", node_explored, node.obj);
+        printf("node: %lu, parent: %lu, obj: %.3f\n", node.id, node.parent,
+               node.obj);
         printf("C:");
         for (int u : C) {
             printf(" %d", u);
@@ -317,12 +318,23 @@ void search() {
         }
         printf("\n");
 
+        if (node.obj <= lb) continue;           // pruned
+        if (S.size() < m - C.size()) continue;  // infeasible
+        if (C.size() == m) {
+            double obj1 = get_obj(C);
+            if (obj1 > lb) {
+                lb = obj1;
+                best = C;
+                printf("node: %lu, lb: %.3f\n", node.id, lb);
+            }
+            continue;  // exhausted
+        }
+
         vector<double> sol;
         double obj;
         solve_sdp(node.C, node.S, sol, obj);
 
-        // 找到最接近 0.5 的变量，如果都是 0，1 则已经得到整数解
-        // 看看是不是更好
+        // selected the vertex closest to 0.5 to branch
         double min_delta = 2.0;
         int u_selected = -1;
         for (int i = 0; i < S.size(); i++) {
@@ -336,6 +348,24 @@ void search() {
 
         assert(u_selected != -1);
 
+        // extract a heuristic solution from the SDP solution
+        vector<int> order(S.size());
+        iota(order.begin(), order.end(), 0);
+        sort(order.begin(), order.end(),
+             [&](int i, int j) { return sol[i] > sol[j]; });
+        auto C1 = C;
+        int k = m - C.size();
+        for (int i = 0; i < k; i++) {
+            C1.push_back(S[order[i]]);
+        }
+        double obj1 = get_obj(C1);
+        if (obj1 > lb) {
+            lb = obj1;
+            best = C1;
+            printf("heuristic solution, node: %lu, lb: %.3f\n", node.id, lb);
+        }
+
+        // branch
         search_node_t node1;
         search_node_t node2;
         auto S1 = S;
@@ -343,23 +373,16 @@ void search() {
         node1.C = C;
         node1.S = S;
         node1.obj = obj;
+        node1.parent = node.id;
+        node1.id = ++node_count;
+        pq.push(node1);
         node2.C = C;
         node2.C.push_back(u_selected);
         node2.S = S;
         node2.obj = obj;
-        if (node1.S.size() >= m - node1.C.size()) {
-            pq.push(node1);
-        }
-        if (node2.C.size() == m) {
-            double obj1 = get_obj(node2.C);
-            if (obj1 > lb) {
-                lb = obj1;
-                best = node2.C;
-                printf("node: %lu, lb: %.3f\n", node_explored, lb);
-            }
-        } else if (node2.S.size() >= m - node2.C.size()) {
-            pq.push(node2);
-        }
+        node2.parent = node.id;
+        node2.id = ++node_count;
+        pq.push(node2);
     }
 
     printf("opt: %.3f\n", lb);
