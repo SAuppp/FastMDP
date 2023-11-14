@@ -50,7 +50,30 @@
  * Include CSDP declarations so that we'll know the calling interfaces.
  */
 
-#include "declarations.h"
+#include "index.h"
+#include "blockmat.h"
+#include "parameters.h"
+
+#ifdef __cplusplus
+extern "C"{
+#endif 
+
+int easy_sdp(int n, int k, struct blockmatrix C, double *a, 
+	     struct constraintmatrix *constraints, double constant_offset,
+	     struct blockmatrix *pX, double **py, struct blockmatrix *pZ,
+	     double *ppobj, double *pdobj);
+
+void initsoln(int n, int k, struct blockmatrix C, double *a, 
+	      struct constraintmatrix *constraints, struct blockmatrix *pX0,
+	      double **py0, struct blockmatrix *pZ0);
+
+void free_prob(int n, int k, struct blockmatrix C, double *a, 
+	       struct constraintmatrix *constraints, struct blockmatrix X,
+	       double *y, struct blockmatrix Z);
+
+#ifdef __cplusplus
+}
+#endif
 
 /*
  * The main program.  Setup data structures with the problem data, write
