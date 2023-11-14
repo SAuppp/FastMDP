@@ -1,50 +1,5 @@
-/*
-   An example showing how to call the easy_sdp() interface to CSDP.  In
-   this example, we solve the problem
-
-      max tr(C*X)
-          tr(A1*X)=1
-          tr(A2*X)=2
-          X >= 0       (X is PSD)
-
-   where
-
-    C=[2 1
-       1 2
-           3 0 1
-           0 2 0
-           1 0 3
-                 0
-                   0]
-
-   A1=[3 1
-       1 3
-           0 0 0
-           0 0 0
-           0 0 0
-                 1
-                   0]
-
-   A2=[0 0
-       0 0
-           3 0 1
-           0 4 0
-           1 0 5
-                 0
-                   1]
-
-  Notice that all of the matrices have block diagonal structure.  The first
-  block is of size 2x2.  The second block is of size 3x3.  The third block
-  is a diagonal block of size 2.
-
- */
-
-/*
- * These standard declarations for the C library are needed.
- */
-
-#include <stdio.h>
-#include <stdlib.h>
+#include <bits/stdc++.h>
+using namespace std;
 
 /*
  * Include CSDP declarations so that we'll know the calling interfaces.
@@ -71,280 +26,364 @@ void free_prob(int n, int k, struct blockmatrix C, double *a,
                struct constraintmatrix *constraints, struct blockmatrix X,
                double *y, struct blockmatrix Z);
 
+int write_prob(char *fname, int n, int k, struct blockmatrix C, double *a,
+               struct constraintmatrix *constraints);
+
 #ifdef __cplusplus
 }
 #endif
 
-/*
- * The main program.  Setup data structures with the problem data, write
- * the problem out in SDPA sparse format, and then solve the problem.
- */
+int n;
+int m;
+vector<vector<double>> mat;
 
-int main() {
-    /*
-     * The problem and solution data.
-     */
+void read_instance(const string &path) {
+    fstream in(path);
+    if (!in.is_open()) {
+        printf("cannot open [%s]\n", path.c_str());
+        exit(0);
+    }
 
+    in >> n >> m;
+    mat.resize(n, vector<double>(n));
+    int s, t;
+    double d;
+    for (int i = 0; i < n; i++) {
+        for (int j = i + 1; j < n; j++) {
+            in >> s >> t >> d;
+            assert(s == i);
+            assert(t == j);
+            mat[s][t] = mat[t][s] = d;
+        }
+    }
+    in.close();
+    for (int i = 0; i < n; i++) {
+        mat[i][i] = -1.0;
+    }
+}
+
+double get_obj(const vector<int> &sol) {
+    assert(sol.size() == m);
+    double total_distance = 0.0;
+    for (int i = 0; i < m; i++) {
+        for (int j = i + 1; j < m; j++) {
+            total_distance += mat[sol[i]][sol[j]];
+        }
+    }
+    return total_distance;
+}
+
+struct search_node_t {
+    double obj;
+    vector<int> C;
+    vector<int> S;
+};
+
+// 必须选择 C 中的点
+// 再从 S 中选择 k = m - |C| 个
+// 将解保存到 sol 中
+// 将求得的上界保存到 obj 中
+void solve_sdp(const vector<int> &selected, const vector<int> &S,
+               vector<double> &sol, double &obj) {
     struct blockmatrix C;
     double *b;
     struct constraintmatrix *constraints;
 
-    /*
-     * Storage for the initial and final solutions.
-     */
-
     struct blockmatrix X, Z;
     double *y;
     double pobj, dobj;
-
-    /*
-     * blockptr will be used to point to blocks in constraint matrices.
-     */
-
     struct sparseblock *blockptr;
-
-    /*
-     * A return code for the call to easy_sdp().
-     */
-
     int ret;
 
-    /*
-     * The first major task is to setup the C matrix and right hand side b.
-     */
+    int N = S.size();
+    int k = m - selected.size();
 
-    /*
-     * First, allocate storage for the C matrix.  We have three blocks, but
-     * because C starts arrays with index 0, we have to allocate space for
-     * four blocks- we'll waste the 0th block.  Notice that we check to
-     * make sure that the malloc succeeded.
-     */
+    vector<double> vertex_weight(n);
+    for (int u : S) {
+        double sum = 0.0;
+        for (int v : selected) {
+            sum += mat[u][v];
+        }
+        vertex_weight[u] = sum;
+    }
+
+    double offset = 0.0;
+    for (int u : selected) {
+        for (int v : selected) {
+            if (u == v) continue;
+            offset += mat[u][v];
+        }
+    }
+    offset *= 0.5;
 
     C.nblocks = 1;
     C.blocks = (struct blockrec *)malloc(2 * sizeof(struct blockrec));
-    if (C.blocks == NULL) {
-        printf("Couldn't allocate storage for C!\n");
-        exit(1);
-    };
-
-    /*
-     * Setup the first block.
-     */
-
     C.blocks[1].blockcategory = MATRIX;
-    C.blocks[1].blocksize = 7;
-    C.blocks[1].data.mat = (double *)malloc(7 * 7 * sizeof(double));
-    if (C.blocks[1].data.mat == NULL) {
-        printf("Couldn't allocate storage for C!\n");
-        exit(1);
-    };
+    C.blocks[1].blocksize = N + 1;
+    C.blocks[1].data.mat = (double *)malloc((N + 1) * (N + 1) * sizeof(double));
 
-    for (int i = 0; i < 7 * 7; i++) {
-        C.blocks[1].data.mat[i] = 0.0;
+    for (int i = 1; i <= N + 1; i++) {
+        C.blocks[1].data.mat[ijtok(1, i, N + 1)] = 0.0;
+        C.blocks[1].data.mat[ijtok(i, 1, N + 1)] = 0.0;
+    }
+    for (int i = 0; i < N; i++) {
+        int u = S[i];
+        C.blocks[1].data.mat[ijtok(i + 2, i + 2, N + 1)] = vertex_weight[u] / k;
+        for (int j = i + 1; j < N; j++) {
+            int v = S[j];
+            double val =
+                0.5 * (mat[u][v] + (vertex_weight[u] + vertex_weight[v]) / k);
+            C.blocks[1].data.mat[ijtok(i + 2, j + 2, N + 1)] = val;
+            C.blocks[1].data.mat[ijtok(j + 2, i + 2, N + 1)] = val;
+        }
     }
 
-    /*
-     * Put the entries into the first block.
-     */
-
-    C.blocks[1].data.mat[ijtok(1, 1, 7)] = 2.0;
-    C.blocks[1].data.mat[ijtok(1, 2, 7)] = 1.0;
-    C.blocks[1].data.mat[ijtok(2, 1, 7)] = 1.0;
-    C.blocks[1].data.mat[ijtok(2, 2, 7)] = 2.0;
-
-    C.blocks[1].data.mat[ijtok(3, 3, 7)] = 3.0;
-    C.blocks[1].data.mat[ijtok(3, 5, 7)] = 1.0;
-    C.blocks[1].data.mat[ijtok(4, 4, 7)] = 2.0;
-    C.blocks[1].data.mat[ijtok(5, 3, 7)] = 1.0;
-    C.blocks[1].data.mat[ijtok(5, 5, 7)] = 3.0;
-
-    /*
-     * Allocate storage for the right hand side, b.
-     */
-
-    b = (double *)malloc((2 + 1) * sizeof(double));
-    if (b == NULL) {
-        printf("Failed to allocate storage for a!\n");
-        exit(1);
-    };
-
-    /*
-     * Fill in the entries in b.
-     */
-
+    b = (double *)malloc((1 + 1 + 3 * N) * sizeof(double));
     b[1] = 1.0;
-    b[2] = 2.0;
-
-    /*
-     * The next major step is to setup the two constraint matrices A1 and A2.
-     * Again, because C indexing starts with 0, we have to allocate space for
-     * one more constraint.  constraints[0] is not used.
-     */
+    for (int i = 1; i <= N; i++) {
+        b[1 + i] = 0.0;
+        b[1 + N + i] = 0.0;
+        b[1 + 2 * N + i] = k;
+    }
 
     constraints = (struct constraintmatrix *)malloc(
-        (2 + 1) * sizeof(struct constraintmatrix));
-    if (constraints == NULL) {
-        printf("Failed to allocate storage for constraints!\n");
-        exit(1);
-    };
-
-    /*
-     * Setup the A1 matrix.  Note that we start with block 3 of A1 and then
-     * do block 1 of A1.  We do this in this order because the blocks will
-     * be inserted into the linked list of A1 blocks in reverse order.
-     */
-
-    /*
-     * Terminate the linked list with a NULL pointer.
-     */
+        (1 + 1 + 3 * N) * sizeof(struct constraintmatrix));
 
     constraints[1].blocks = NULL;
-
-    /*
-     * Now, we handle block 3 of A1.
-     */
-
-    /*
-     * Allocate space for block 3 of A1.
-     */
-
     blockptr = (struct sparseblock *)malloc(sizeof(struct sparseblock));
-    if (blockptr == NULL) {
-        printf("Allocation of constraint block failed!\n");
-        exit(1);
-    };
-
-    /*
-     * Initialize block 3.
-     */
-
     blockptr->blocknum = 1;
-    blockptr->blocksize = 7;
+    blockptr->blocksize = N + 1;
     blockptr->constraintnum = 1;
     blockptr->next = NULL;
     blockptr->nextbyblock = NULL;
-    blockptr->entries = (double *)malloc((1 + 4) * sizeof(double));
-    if (blockptr->entries == NULL) {
-        printf("Allocation of constraint block failed!\n");
-        exit(1);
-    };
-    blockptr->iindices = (int *)malloc((1 + 4) * sizeof(int));
-    if (blockptr->iindices == NULL) {
-        printf("Allocation of constraint block failed!\n");
-        exit(1);
-    };
-    blockptr->jindices = (int *)malloc((1 + 4) * sizeof(int));
-    if (blockptr->jindices == NULL) {
-        printf("Allocation of constraint block failed!\n");
-        exit(1);
-    };
+    blockptr->entries = (double *)malloc((1 + 1) * sizeof(double));
+    blockptr->iindices = (int *)malloc((1 + 1) * sizeof(int));
+    blockptr->jindices = (int *)malloc((1 + 1) * sizeof(int));
 
-    blockptr->numentries = 4;
-
+    blockptr->numentries = 1;
     blockptr->iindices[1] = 1;
     blockptr->jindices[1] = 1;
-    blockptr->entries[1] = 3.0;
-    blockptr->iindices[2] = 1;
-    blockptr->jindices[2] = 2;
-    blockptr->entries[2] = 1.0;
-    blockptr->iindices[3] = 2;
-    blockptr->jindices[3] = 2;
-    blockptr->entries[3] = 3.0;
-    blockptr->iindices[4] = 6;
-    blockptr->jindices[4] = 6;
-    blockptr->entries[4] = 1.0;
+    blockptr->entries[1] = 1.0;
 
     blockptr->next = constraints[1].blocks;
     constraints[1].blocks = blockptr;
 
-    constraints[2].blocks = NULL;
+    for (int i = 1; i <= N; i++) {
+        constraints[1 + i].blocks = NULL;
+        blockptr = (struct sparseblock *)malloc(sizeof(struct sparseblock));
+        blockptr->blocknum = 1;
+        blockptr->blocksize = N + 1;
+        blockptr->constraintnum = 1 + i;
+        blockptr->next = NULL;
+        blockptr->nextbyblock = NULL;
+        blockptr->entries = (double *)malloc((1 + 2) * sizeof(double));
+        blockptr->iindices = (int *)malloc((1 + 2) * sizeof(int));
+        blockptr->jindices = (int *)malloc((1 + 2) * sizeof(int));
 
-    blockptr = (struct sparseblock *)malloc(sizeof(struct sparseblock));
-    if (blockptr == NULL) {
-        printf("Allocation of constraint block failed!\n");
-        exit(1);
-    };
+        blockptr->numentries = 2;
+        blockptr->iindices[1] = 1;
+        blockptr->jindices[1] = 1 + i;
+        blockptr->entries[1] = -0.5;
+        blockptr->iindices[2] = 1 + i;
+        blockptr->jindices[2] = 1 + i;
+        blockptr->entries[2] = 1.0;
 
-    blockptr->blocknum = 1;
-    blockptr->blocksize = 7;
-    blockptr->constraintnum = 2;
-    blockptr->next = NULL;
-    blockptr->nextbyblock = NULL;
-    blockptr->entries = (double *)malloc((1 + 5) * sizeof(double));
-    if (blockptr->entries == NULL) {
-        printf("Allocation of constraint block failed!\n");
-        exit(1);
-    };
-    blockptr->iindices = (int *)malloc((1 + 5) * sizeof(int));
-    if (blockptr->iindices == NULL) {
-        printf("Allocation of constraint block failed!\n");
-        exit(1);
-    };
-    blockptr->jindices = (int *)malloc((1 + 5) * sizeof(int));
-    if (blockptr->jindices == NULL) {
-        printf("Allocation of constraint block failed!\n");
-        exit(1);
-    };
+        blockptr->next = constraints[1 + i].blocks;
+        constraints[1 + i].blocks = blockptr;
+    }
 
-    blockptr->numentries = 5;
+    for (int i = 1; i <= N; i++) {
+        constraints[1 + N + i].blocks = NULL;
+        blockptr = (struct sparseblock *)malloc(sizeof(struct sparseblock));
+        blockptr->blocknum = 1;
+        blockptr->blocksize = N + 1;
+        blockptr->constraintnum = 1 + N + i;
+        blockptr->next = NULL;
+        blockptr->nextbyblock = NULL;
+        blockptr->entries = (double *)malloc((1 + N) * sizeof(double));
+        blockptr->iindices = (int *)malloc((1 + N) * sizeof(int));
+        blockptr->jindices = (int *)malloc((1 + N) * sizeof(int));
 
-    blockptr->iindices[1] = 3;
-    blockptr->jindices[1] = 3;
-    blockptr->entries[1] = 3.0;
-    blockptr->iindices[2] = 3;
-    blockptr->jindices[2] = 5;
-    blockptr->entries[2] = 1.0;
-    blockptr->iindices[3] = 4;
-    blockptr->jindices[3] = 4;
-    blockptr->entries[3] = 4.0;
-    blockptr->iindices[4] = 5;
-    blockptr->jindices[4] = 5;
-    blockptr->entries[4] = 5.0;
-    blockptr->iindices[5] = 7;
-    blockptr->jindices[5] = 7;
-    blockptr->entries[5] = 1.0;
+        blockptr->numentries = N;
 
-    blockptr->next = constraints[2].blocks;
-    constraints[2].blocks = blockptr;
+        for (int j = 1; j <= N; j++) {
+            blockptr->iindices[j] = 1 + min(i, j);
+            blockptr->jindices[j] = 1 + max(i, j);
+            if (i == j) {
+                blockptr->entries[j] = 1.0 - k;
+            } else {
+                blockptr->entries[j] = 0.5;
+            }
+        }
 
-    /*
-     * At this point, we have all of the problem data setup.
-     */
+        blockptr->next = constraints[1 + N + i].blocks;
+        constraints[1 + N + i].blocks = blockptr;
+    }
 
-    /*
-     * Write the problem out in SDPA sparse format.
-     */
+    for (int i = 1; i <= N; i++) {
+        constraints[1 + 2 * N + i].blocks = NULL;
+        blockptr = (struct sparseblock *)malloc(sizeof(struct sparseblock));
+        blockptr->blocknum = 1;
+        blockptr->blocksize = N + 1;
+        blockptr->constraintnum = 1 + 2 * N + i;
+        blockptr->next = NULL;
+        blockptr->nextbyblock = NULL;
+        blockptr->entries = (double *)malloc((1 + 2 * N - 1) * sizeof(double));
+        blockptr->iindices = (int *)malloc((1 + 2 * N - 1) * sizeof(int));
+        blockptr->jindices = (int *)malloc((1 + 2 * N - 1) * sizeof(int));
 
-    // write_prob("prob.dat-s",7,2,C,b,constraints);
+        int count = 0;
+        blockptr->numentries = 2 * N - 1;
+        blockptr->iindices[1 + count] = 1 + i;
+        blockptr->jindices[1 + count] = 1 + i;
+        blockptr->entries[1 + count] = k;
+        count++;
 
-    /*
-     * Create an initial solution.  This allocates space for X, y, and Z,
-     * and sets initial values.
-     */
+        for (int j = 1; j <= N; j++) {
+            if (j == i) continue;
+            blockptr->iindices[1 + count] = 1 + j;
+            blockptr->jindices[1 + count] = 1 + j;
+            blockptr->entries[1 + count] = 1.0;
+            count++;
+        }
 
-    initsoln(7, 2, C, b, constraints, &X, &y, &Z);
+        for (int j = 1; j <= N; j++) {
+            if (j == i) continue;
+            blockptr->iindices[1 + count] = 1 + min(i, j);
+            blockptr->jindices[1 + count] = 1 + max(i, j);
+            blockptr->entries[1 + count] = -0.5;
+            count++;
+        }
 
-    /*
-     * Solve the problem.
-     */
+        blockptr->next = constraints[1 + 2 * N + i].blocks;
+        constraints[1 + 2 * N + i].blocks = blockptr;
+    }
 
-    ret = easy_sdp(7, 2, C, b, constraints, 0.0, &X, &y, &Z, &pobj, &dobj);
+    initsoln(N + 1, 1 + 3 * N, C, b, constraints, &X, &y, &Z);
 
-    if (ret == 0)
+    ret = easy_sdp(N + 1, 1 + 3 * N, C, b, constraints, offset, &X, &y, &Z,
+                   &pobj, &dobj);
+
+    if (ret == 0) {
         printf("The objective value is %.7e \n", (dobj + pobj) / 2);
-    else
+        sol.resize(N);
+        for (int i = 0; i < N; i++) {
+            sol[i] = X.blocks[1].data.mat[ijtok(i + 1, i + 1, N + 1)];
+        }
+        printf("sol:");
+        for (double v : sol) {
+            printf(" %.2f", v);
+        }
+        printf("\n");
+        obj = (dobj + pobj) / 2;
+    } else {
         printf("SDP failed.\n");
+    }
 
-    /*
-     * Write out the problem solution.
-     */
+    free_prob(N + 1, 1 + 3 * N, C, b, constraints, X, y, Z);
+}
 
-    // write_sol("prob.sol",7,2,X,y,Z);
+void search() {
+    double lb = 0.0;
+    vector<int> best;
 
-    /*
-     * Free storage allocated for the problem and return.
-     */
+    auto cmp = [](search_node_t lhs, search_node_t rhs) {
+        return lhs.obj < rhs.obj;
+    };
+    priority_queue<search_node_t, vector<search_node_t>, decltype(cmp)> pq(cmp);
+    search_node_t root;
+    root.obj = 1e8;
+    root.S.resize(n);
+    iota(root.S.begin(), root.S.end(), 0);
 
-    free_prob(7, 2, C, b, constraints, X, y, Z);
-    exit(0);
+    uint64_t node_explored = 0;
+    while (pq.size()) {
+        node_explored++;
+
+        search_node_t node = pq.top();
+        pq.pop();
+
+        auto &C = node.C;
+        auto &S = node.S;
+        vector<double> sol;
+        double obj;
+        solve_sdp(node.C, node.S, sol, obj);
+
+        // 找到最接近 0.5 的变量，如果都是 0，1 则已经得到整数解
+        // 看看是不是更好
+        double min_delta = 0.5 - 1e-2;
+        int u_selected = -1;
+        for (int i = 0; i < S.size(); i++) {
+            double val = sol[i];
+            double delta = abs(val - 0.5);
+            if (delta < min_delta) {
+                min_delta = delta;
+                u_selected = S[i];
+            }
+        }
+
+        if (u_selected == -1) {
+            // integer solution
+            auto C1 = C;
+            for (int i = 0; i < S.size(); i++) {
+                if (abs(sol[i] - 1.0) < 1e-5) {
+                    C.push_back(S[i]);
+                }
+            }
+            assert(C.size() == m);
+            double obj1 = get_obj(C);
+            if (obj1 > lb) {
+                lb = obj1;
+                best = C1;
+                printf("node: %lu, lb: %.3f\n", node_explored, lb);
+            }
+        } else {
+            search_node_t node1;
+            search_node_t node2;
+            auto S1 = S;
+            S.erase(find(S.begin(), S.end(), u_selected));
+            node1.C = C;
+            node1.S = S;
+            node2.C = C;
+            node2.C.push_back(u_selected);
+            node2.S = S;
+            if (node1.S.size() >= m - node1.C.size()) {
+                pq.push(node1);
+            }
+            if (node2.C.size() == m) {
+                double obj1 = get_obj(node2.C);
+                if (obj1 > lb) {
+                    lb = obj1;
+                    best = node2.C;
+                    printf("node: %lu, lb: %.3f\n", node_explored, lb);
+                }
+            } else if (node2.S.size() >= m - node2.C.size()) {
+                pq.push(node2);
+            }
+        }
+    }
+
+    printf("opt: %.3f\n", lb);
+}
+
+// 读取一个问题，计算其上界
+int main(int argc, char **argv) {
+    string path;
+    if (argc == 2) {
+        path = argv[1];
+    } else {
+        printf("usage: %s <instance>\n", argv[0]);
+        return 0;
+    }
+
+    int start = path.find_last_of('/') + 1;
+    int len = path.find('.') - start;
+    string instance = path.substr(start, len);
+
+    printf("instance: %s\n", instance.c_str());
+
+    read_instance(path);
+    search();
+
+    return 0;
 }
