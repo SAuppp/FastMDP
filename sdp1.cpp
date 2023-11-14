@@ -26,6 +26,9 @@ void free_prob(int n, int k, struct blockmatrix C, double *a,
                struct constraintmatrix *constraints, struct blockmatrix X,
                double *y, struct blockmatrix Z);
 
+int write_prob(char *fname, int n, int k, struct blockmatrix C,
+	       double *a, struct constraintmatrix *constraints);
+
 #ifdef __cplusplus
 }
 #endif
@@ -90,7 +93,7 @@ void compute_ub_sdp() {
 
     b = (double *)malloc((1 + 1 + 3 * n) * sizeof(double));
     b[1] = 1.0;
-    for (int i = 0; i < n; i++) {
+    for (int i = 1; i <= n; i++) {
         b[1 + i] = 0.0;
         b[1 + n + i] = 0.0;
         b[1 + 2 * n + i] = m;
@@ -208,6 +211,8 @@ void compute_ub_sdp() {
         blockptr->next = constraints[1 + 2 * n + i].blocks;
         constraints[1 + 2 * n + i].blocks = blockptr;
     }
+
+    write_prob("prob.tmp.txt", n + 1, 1 + 3 * n, C, b, constraints);
 
     initsoln(n + 1, 1 + 3 * n, C, b, constraints, &X, &y, &Z);
 
