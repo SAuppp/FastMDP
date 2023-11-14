@@ -27,3 +27,6 @@ solver7: solver7.cpp
 
 test_bound: test_bound.cpp
 	g++ -O3 -o test_bound test_bound.cpp
+
+sdp: sdp.c
+	cc -m64 -march=native -mtune=native -Ofast -fopenmp -ansi -Wall -DBIT64 -DUSEOPENMP -DSETNUMTHREADS -DUSESIGTERM -DUSEGETTIME -I/home/afkbrb/csdp/Csdp-releases-6.2.0/include sdp.c -o sdp -static -L/home/afkbrb/csdp/Csdp-releases-6.2.0/lib -lsdp -lopenblas -lm
