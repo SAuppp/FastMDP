@@ -33,3 +33,6 @@ sdp: sdp.cpp
 
 sdp1: sdp1.cpp
 	g++ -m64 -march=native -mtune=native -O3 -fopenmp -Wall -DBIT64 -DUSEOPENMP -DSETNUMTHREADS -DUSESIGTERM -DUSEGETTIME -I/home/afkbrb/csdp/Csdp-releases-6.2.0/include sdp1.cpp -o sdp1 -static -L/home/afkbrb/csdp/Csdp-releases-6.2.0/lib -lsdp -lopenblas -lm
+
+sdp2: sdp2.cpp
+	g++ -m64 -march=native -mtune=native -O3 -fopenmp -Wall -DBIT64 -DUSEOPENMP -DSETNUMTHREADS -DUSESIGTERM -DUSEGETTIME -I/home/afkbrb/csdp/Csdp-releases-6.2.0/include sdp2.cpp -o sdp2 -static -L/home/afkbrb/csdp/Csdp-releases-6.2.0/lib -lsdp -lopenblas -lm
