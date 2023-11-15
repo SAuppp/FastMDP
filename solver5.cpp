@@ -126,6 +126,14 @@ void search(vector<int>& C, vector<int> S) {
     // 对应的子问题下不存在可行解
     if (k > S.size()) return;
 
+    // 一开始记录 S 中每个点的 top-k 信息，用于最后恢复
+    vector<double> top_k_sum1(n);
+    vector<int> top_k_pos1(n);
+    for (int u : S) {
+        top_k_sum1[u] = top_k_sum[u];
+        top_k_pos1[u] = top_k_pos[u];
+    }
+
     vector<double> sigma(n);
     for (int i = 0; i < S.size(); i++) {
         int u = S[i];
@@ -189,20 +197,12 @@ void search(vector<int>& C, vector<int> S) {
         for (int s = j + 1; s < S.size(); s++) {
             int v = S[s];
             d_sorted[v][index_sorted[v][u]] = mat[u][v];
-            if (index_sorted[v][u] <= top_k_pos[v]) {
-                top_k_sum[v] += mat[u][v] - d_sorted[v][top_k_pos[v]];
-                int pos = top_k_pos[v] - 1;
-                while (d_sorted[v][pos] < 0.0) pos--;
-                top_k_pos[v] = pos;
-            }
         }
     }
 
     for (int u : S) {
-        int i = top_k_pos[u] + 1;
-        while (d_sorted[u][i] < 0.0) i++;
-        top_k_pos[u] = i;
-        top_k_sum[u] += d_sorted[u][i];
+        top_k_sum[u] = top_k_sum1[u];
+        top_k_pos[u] = top_k_pos1[u];
     }
 }
 
