@@ -1,12 +1,15 @@
 #include <bits/stdc++.h>
 using namespace std;
 
+#define MAX_N 256
+
 int n;
 int m;
 vector<vector<double>> mat;
 
-vector<vector<double>> d_sorted;
-vector<vector<int>> index_sorted;
+vector<bitset<MAX_N>> bitmap;
+vector<vector<int>> v_to_id;
+vector<vector<int>> id_to_v;
 
 double start_time;
 vector<int> best;
@@ -146,9 +149,9 @@ void search(vector<int>& C, vector<int> S) {
     // 我们将其修改为 top-(k-2) sum
     for (int u : S) {
         int i = top_k_pos[u];
-        top_k_sum[u] -= d_sorted[u][i];
+        top_k_sum[u] -= mat[u][id_to_v[u][i]];
         i--;
-        while (i >= 0 && d_sorted[u][i] < 0.0) i--;
+        while (i >= 0 && bitmap[u][i] == 0) i--;
         top_k_pos[u] = i;
     }
 
@@ -170,12 +173,11 @@ void search(vector<int>& C, vector<int> S) {
         for (int j = i + 1; j < S.size(); j++) {
             int v = S[j];
             S1.push_back(v);
-            d_sorted[v][index_sorted[v][u]] = -1.0;
-            if (index_sorted[v][u] <= top_k_pos[v]) {
-                int pos = top_k_pos[v] + 1;
-                while (d_sorted[v][pos] < 0.0) pos++;
+            bitmap[v][v_to_id[v][u]] = 0;
+            if (v_to_id[v][u] <= top_k_pos[v]) {
+                int pos = bitmap[v]._Find_next(top_k_pos[v]);
                 top_k_pos[v] = pos;
-                top_k_sum[v] += d_sorted[v][pos] - mat[u][v];
+                top_k_sum[v] += mat[v][id_to_v[v][pos]] - mat[u][v];
             }
             vertex_weight[v] += mat[u][v];
         }
@@ -196,7 +198,7 @@ void search(vector<int>& C, vector<int> S) {
         int u = S[j];
         for (int s = j + 1; s < S.size(); s++) {
             int v = S[s];
-            d_sorted[v][index_sorted[v][u]] = mat[u][v];
+            bitmap[v][v_to_id[v][u]] = 1;
         }
     }
 
@@ -212,8 +214,9 @@ void init() {
     top_k_sum.resize(n);
     top_k_pos.resize(n);
 
-    d_sorted.resize(n, vector<double>(n));
-    index_sorted.resize(n, vector<int>(n));
+    bitmap.resize(n, bitset<MAX_N>(n));
+    v_to_id.resize(n, vector<int>(n));
+    id_to_v.resize(n, vector<int>(n));
 
     vector<int> order(n);
     iota(order.begin(), order.end(), 0);
@@ -221,22 +224,20 @@ void init() {
         sort(order.begin(), order.end(),
              [&](int v1, int v2) { return mat[u][v1] > mat[u][v2]; });
 
-        auto& index_arr = index_sorted[u];
+        id_to_v[u] = order;
         for (int i = 0; i < n; i++) {
-            index_arr[order[i]] = i;
+             v_to_id[u][order[i]] = i;
         }
 
-        // d_arr[index_arr[v]] = mat[u][v]
-        auto& d_arr = d_sorted[u];
         for (int i = 0; i < n; i++) {
-            d_arr[i] = mat[u][order[i]];
+            bitmap[u][i] = 1;
         }
     }
 
     for (int u = 0; u < n; u++) {
         double sum = 0.0;
         for (int i = 0; i < m - 1; i++) {
-            sum += d_sorted[u][i];
+            sum += mat[u][id_to_v[u][i]];
         }
         top_k_sum[u] = sum;
         top_k_pos[u] = m - 2;
