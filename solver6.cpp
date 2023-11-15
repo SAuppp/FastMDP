@@ -4,7 +4,6 @@ using namespace std;
 int n;
 int m;
 vector<vector<double>> mat;
-vector<vector<double>> rho;
 
 vector<vector<double>> d_sorted;
 vector<vector<int>> index_sorted;
@@ -127,10 +126,18 @@ void search(vector<int>& C, vector<int> S) {
     // 对应的子问题下不存在可行解
     if (k > S.size()) return;
 
+    // 一开始记录 S 中每个点的 top-k 信息，用于最后恢复
+    vector<double> top_k_sum1(n);
+    vector<int> top_k_pos1(n);
+    for (int u : S) {
+        top_k_sum1[u] = top_k_sum[u];
+        top_k_pos1[u] = top_k_pos[u];
+    }
+
     vector<double> sigma(n);
     for (int i = 0; i < S.size(); i++) {
         int u = S[i];
-        sigma[u] = vertex_weight[u] + top_k_sum[u];
+        sigma[u] = vertex_weight[u] + 0.5 * top_k_sum[u];
     }
 
     sort(S.begin(), S.end(), [&](int u, int v) { return sigma[u] > sigma[v]; });
@@ -168,7 +175,7 @@ void search(vector<int>& C, vector<int> S) {
                 int pos = top_k_pos[v] + 1;
                 while (d_sorted[v][pos] < 0.0) pos++;
                 top_k_pos[v] = pos;
-                top_k_sum[v] += d_sorted[v][pos] - rho[v][u];
+                top_k_sum[v] += d_sorted[v][pos] - mat[u][v];
             }
             vertex_weight[v] += mat[u][v];
         }
@@ -189,231 +196,13 @@ void search(vector<int>& C, vector<int> S) {
         int u = S[j];
         for (int s = j + 1; s < S.size(); s++) {
             int v = S[s];
-            d_sorted[v][index_sorted[v][u]] = rho[v][u];
-            if (index_sorted[v][u] <= top_k_pos[v]) {
-                top_k_sum[v] += rho[v][u] - d_sorted[v][top_k_pos[v]];
-                int pos = top_k_pos[v] - 1;
-                while (d_sorted[v][pos] < 0.0) pos--;
-                top_k_pos[v] = pos;
-            }
+            d_sorted[v][index_sorted[v][u]] = mat[u][v];
         }
     }
 
     for (int u : S) {
-        int i = top_k_pos[u] + 1;
-        while (d_sorted[u][i] < 0.0) i++;
-        top_k_pos[u] = i;
-        top_k_sum[u] += d_sorted[u][i];
-    }
-}
-
-void update_rho() {
-    int k = m;
-
-    // 依次遍历 sigma 最大的点 v
-    // 从 v 的第 k 个位置开始吸收边权
-    vector<int> candidate(n);
-    iota(candidate.begin(), candidate.end(), 0);
-
-    vector<double> sigma(n);
-
-    while (candidate.size()) {
-        // 找到 sigma 最大的那个
-        // 先计算 sigma 值
-        for (int u : candidate) {
-            vector<double> rho1 = rho[u];
-            sort(rho1.begin(), rho1.end());
-            double sum = 0.0;
-            for (int i = 0; i < k - 1; i++) {
-                sum += rho1[rho1.size() - 1 - i];
-            }
-            sigma[u] = sum;
-        }
-        sort(candidate.begin(), candidate.end(),
-             [&](int u, int v) { return sigma[u] < sigma[v]; });
-
-        int u = candidate.back();
-        vector<double> rho1 = rho[u];
-        sort(rho1.begin(), rho1.end());
-        // 找到第 k - 1 大的元素
-        double threshold = rho1[rho1.size() - 1 - (k - 2)];
-        // printf("%d:", u);
-        for (int i = candidate.size() - 2; i >= 0; i--) {
-            int v = candidate[i];
-            if (rho[u][v] >= threshold) continue;
-            // 可以将 rho[u][v] 增加至多到 threshold
-            double delta = min(threshold - rho[u][v], rho[v][u]);
-            rho[u][v] += delta;
-            rho[v][u] -= delta;
-            // if (delta > 0.0) {
-            // printf(" %.3f", delta);
-            // }
-        }
-        // printf("\n");
-
-        candidate.pop_back();
-    }
-
-    for (int u = 0; u < n; u++) {
-        rho[u][u] = -1.0;
-    }
-
-    for (int u = 0; u < n; u++) {
-        for (int v = 0; v < n; v++) {
-            if (u == v) continue;
-            assert(double_eq(rho[u][v] + rho[v][u], mat[u][v], tol));
-        }
-    }
-
-    // for (int u = 0; u < n; u++) {
-    //     vector<double> rho1 = rho[u];
-    //     sort(rho1.begin(), rho1.end());
-    //     double sum = 0.0;
-    //     for (int i = 0; i < k - 1; i++) {
-    //         sum += rho1[rho1.size() - 1 - i];
-    //     }
-    //     assert(double_eq(sigma[u], sum, tol));
-    // }
-}
-
-void update_rho1() {
-    // 每次选择 sigma 最高的，让它直接吸收后面所有边权
-    int k = m;
-
-    // 依次遍历 sigma 最大的点 v
-    // 从 v 的第 k 个位置开始吸收边权
-    vector<int> candidate(n);
-    iota(candidate.begin(), candidate.end(), 0);
-
-    vector<double> sigma(n);
-
-    while (candidate.size()) {
-        for (int u : candidate) {
-            vector<double> rho1 = rho[u];
-            sort(rho1.begin(), rho1.end());
-            double sum = 0.0;
-            for (int i = 0; i < k - 1; i++) {
-                sum += rho1[rho1.size() - 1 - i];
-            }
-            sigma[u] = sum;
-        }
-        sort(candidate.begin(), candidate.end(),
-             [&](int u, int v) { return sigma[u] < sigma[v]; });
-
-        int u = candidate.back();
-        for (int i = candidate.size() - 2; i >= 0; i--) {
-            int v = candidate[i];
-            rho[u][v] += rho[v][u];
-            rho[v][u] = 0.0;
-        }
-
-        candidate.pop_back();
-    }
-
-    for (int u = 0; u < n; u++) {
-        rho[u][u] = -1.0;
-    }
-
-    for (int u = 0; u < n; u++) {
-        for (int v = 0; v < n; v++) {
-            if (u == v) continue;
-            assert(double_eq(rho[u][v] + rho[v][u], mat[u][v], tol));
-        }
-    }
-}
-
-void update_rho2() {
-    int k = m;
-
-    vector<int> candidate(n);
-    iota(candidate.begin(), candidate.end(), 0);
-
-    vector<double> sigma(n);
-    vector<int> order_in_rho(n);
-    iota(order_in_rho.begin(), order_in_rho.end(), 0);
-    vector<double> threshold(n);
-    vector<double> threshold1(n);
-
-    int iter = 0;
-    while (candidate.size()) {
-        iter++;
-
-        // 计算 sigma
-        for (int u = 0; u < n; u++) {
-            vector<double> rho1 = rho[u];
-            sort(rho1.begin(), rho1.end(), greater<>());
-            double sum = 0.0;
-            for (int i = 0; i < k - 1; i++) {
-                sum += rho1[i];
-            }
-            sigma[u] = sum;
-            threshold[u] = rho1[k - 2];
-            threshold1[u] = rho1[k - 1];
-        }
-
-        sort(candidate.begin(), candidate.end(),
-             [&](int u, int v) { return sigma[u] < sigma[v]; });
-
-        vector<double> sigma1 = sigma;
-        sort(sigma1.begin(), sigma1.end(), greater<>());
-        double sigma_threshold = sigma1[k - 1];
-        double sigma_threshold1 = sigma1[k];
-        double upper = 0.0;
-        for (int i = 0; i < k; i++) {
-            upper += sigma1[i];
-        }
-
-        int u = candidate.back();
-        if (sigma[u] < sigma_threshold) break;
-
-        sort(order_in_rho.begin(), order_in_rho.end(),
-             [&](int v1, int v2) { return rho[u][v1] > rho[u][v2]; });
-
-        bool success = false;
-        for (int i = 0; i < k - 1; i++) {
-            int v = order_in_rho[i];
-
-            // 看看能不能将 rho[u][v] 分配一些到 rho[v][u] 上去
-            if (sigma[v] >= sigma_threshold && rho[v][u] >= threshold[v])
-                continue;
-
-            double delta = min(rho[u][v], rho[u][v] - threshold1[u]);
-            delta = min(delta, sigma[u] - sigma_threshold1);
-
-            if (sigma[v] >= sigma_threshold) {
-                delta = min(delta, threshold[v] - rho[v][u]);
-            } else {
-                // sigma[v] 不在 top-k
-                if (rho[v][u] >= threshold[v]) {
-                    delta = min(delta, sigma_threshold - sigma[v]);
-                } else {
-                    delta = min(delta, sigma_threshold - sigma[v] +
-                                           threshold[v] - rho[v][u]);
-                }
-            }
-
-            if (delta > 0) {
-                rho[u][v] -= delta;
-                rho[v][u] += delta;
-                success = true;
-                break;
-            }
-        }
-
-        if (!success) {
-            candidate.pop_back();
-        }
-    }
-
-    for (int u = 0; u < n; u++) {
-        rho[u][u] = -1.0;
-    }
-
-    for (int u = 0; u < n; u++) {
-        for (int v = 0; v < n; v++) {
-            if (u == v) continue;
-            assert(double_eq(rho[u][v] + rho[v][u], mat[u][v], tol));
-        }
+        top_k_sum[u] = top_k_sum1[u];
+        top_k_pos[u] = top_k_pos1[u];
     }
 }
 
@@ -426,23 +215,11 @@ void init() {
     d_sorted.resize(n, vector<double>(n));
     index_sorted.resize(n, vector<int>(n));
 
-    rho.resize(n, vector<double>(n));
-    for (int u = 0; u < n; u++) {
-        for (int v = 0; v < n; v++) {
-            rho[u][v] = 0.5 * mat[u][v];
-        }
-    }
-    for (int u = 0; u < n; u++) {
-        rho[u][u] = -1.0;
-    }
-
-    update_rho2();
-
     vector<int> order(n);
     iota(order.begin(), order.end(), 0);
     for (int u = 0; u < n; u++) {
         sort(order.begin(), order.end(),
-             [&](int v1, int v2) { return rho[u][v1] > rho[u][v2]; });
+             [&](int v1, int v2) { return mat[u][v1] > mat[u][v2]; });
 
         auto& index_arr = index_sorted[u];
         for (int i = 0; i < n; i++) {
@@ -452,7 +229,7 @@ void init() {
         // d_arr[index_arr[v]] = mat[u][v]
         auto& d_arr = d_sorted[u];
         for (int i = 0; i < n; i++) {
-            d_arr[i] = rho[u][order[i]];
+            d_arr[i] = mat[u][order[i]];
         }
     }
 
