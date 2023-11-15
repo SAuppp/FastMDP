@@ -1,9 +1,15 @@
 #include <bits/stdc++.h>
 using namespace std;
 
+#define MAX_N 256
+
 int n;
 int m;
 vector<vector<double>> mat;
+
+vector<bitset<MAX_N>> bitmap;
+vector<vector<int>> v_to_id;
+vector<vector<int>> id_to_v;
 
 double start_time;
 vector<int> best;
@@ -11,6 +17,12 @@ double lb;
 uint64_t node_explored = 0;
 
 double tol = 1e-5;
+
+// the weight of current partial clique
+double C_weight = 0.0;
+vector<double> vertex_weight;
+vector<double> top_k_sum;
+vector<int> top_k_pos;
 
 void read_instance(const string& path) {
     fstream in(path);
@@ -32,6 +44,9 @@ void read_instance(const string& path) {
         }
     }
     in.close();
+    for (int i = 0; i < n; i++) {
+        mat[i][i] = -1.0;
+    }
 }
 
 double get_obj(const vector<int>& sol) {
@@ -92,167 +107,6 @@ vector<int> heuristic() {
     return sol;
 }
 
-struct top_k_t {
-    double sum = 0.0;
-    int size = 0;
-    int k = -1;
-
-    // https://www.geeksforgeeks.org/introduction-to-min-heap-data-structure/
-    vector<double> heap;
-
-    top_k_t(int k) : k(k) {
-        if (k > 0) {
-            heap.resize(k);
-        }
-    }
-
-    double check_insert(double val) {
-        if (k <= 0) return 0.0;
-        if (size < k) {
-            return sum + val;
-        } else if (val > heap[0]) {
-            return sum - heap[0] + val;
-        }
-
-        return sum;
-    }
-
-    void heapify(int i) {
-        int smallest = i;
-        int left = 2 * i + 1;
-        int right = 2 * i + 2;
-        if (left < k && heap[left] < heap[smallest]) {
-            smallest = left;
-        }
-
-        if (right < k && heap[right] < heap[smallest]) {
-            smallest = right;
-        }
-
-        if (smallest != i) {
-            swap(heap[i], heap[smallest]);
-            heapify(smallest);
-        }
-    }
-
-    void heapify() {
-        for (int i = k / 2 - 1; i >= 0; i--) {
-            heapify(i);
-        }
-    }
-
-    void insert(double val) {
-        if (k <= 0) return;
-        if (size < k) {
-            sum += val;
-            heap[size] = val;
-            size++;
-
-            if (size == k) {
-                heapify();
-            }
-        } else if (val > heap[0]) {
-            sum += val - heap[0];
-            heap[0] = val;
-            int index = 0;
-            while (true) {
-                int left = 2 * index + 1;
-                int right = 2 * index + 2;
-                int smallest = index;
-                if (left < k && heap[left] < heap[smallest]) {
-                    smallest = left;
-                }
-                if (right < k && heap[right] < heap[smallest]) {
-                    smallest = right;
-                }
-                if (smallest == index) {
-                    break;
-                }
-
-                swap(heap[index], heap[smallest]);
-                index = smallest;
-            }
-        }
-    }
-
-    double threshold() {
-        if (size <= 0) return 0.0;
-        assert(size == k);
-        return heap[0];
-    }
-};
-
-vector<int> getBranches(const vector<int>& C, const vector<int>& S) {
-    vector<int> P;
-    vector<int> B;
-
-    int k = m - C.size();
-
-    double C_weight = 0.0;
-    for (int i = 0; i < C.size(); i++) {
-        for (int j = i + 1; j < C.size(); j++) {
-            C_weight += mat[C[i]][C[j]];
-        }
-    }
-
-    vector<double> vertex_weight(n);
-    for (int v : S) {
-        double sum = 0.0;
-        for (int u : C) {
-            sum += mat[u][v];
-        }
-        vertex_weight[v] = sum;
-    }
-
-    vector<top_k_t> top_k;
-
-    // 先加入 k - 1 个
-    for (int i = 0; i < k - 1; i++) {
-        int v = S[i];
-        P.push_back(v);
-    }
-
-    for (int i = 0; i < k - 1; i++) {
-        top_k.push_back(top_k_t(k - 2));
-        for (int j = 0; j < k - 1; j++) {
-            if (j == i) continue;
-            top_k.back().insert(mat[P[i]][P[j]]);
-        }
-    }
-
-    for (int i = k - 1; i < S.size(); i++) {
-        int v_star = S[i];
-
-        vector<double> sigma(P.size());
-        for (int j = 0; j < P.size(); j++) {
-            int v = P[j];
-            sigma[j] = vertex_weight[v] + mat[v_star][v] + 0.5 * top_k[j].sum;
-        }
-
-        nth_element(sigma.begin(), sigma.end() - (k - 1), sigma.end());
-
-        double upper = C_weight + vertex_weight[v_star];
-        for (int j = 0; j < k - 1; j++) {
-            upper += sigma[P.size() - 1 - j];
-        }
-
-        if (upper <= lb) {
-            top_k_t top_k_star(k - 2);
-            for (int j = 0; j < P.size(); j++) {
-                int v = P[j];
-                top_k[j].insert(mat[v_star][v]);
-                top_k_star.insert(mat[v_star][v]);
-            }
-            top_k.push_back(top_k_star);
-            P.push_back(v_star);
-        } else {
-            B.push_back(v_star);
-        }
-    }
-
-    return B;
-}
-
 void search(vector<int>& C, vector<int> S) {
     node_explored++;
 
@@ -275,47 +129,130 @@ void search(vector<int>& C, vector<int> S) {
     // 对应的子问题下不存在可行解
     if (k > S.size()) return;
 
-    vector<int> B = getBranches(C, S);
+    // 一开始记录 S 中每个点的 top-k 信息，用于最后恢复
+    vector<double> top_k_sum1(n);
+    vector<int> top_k_pos1(n);
+    for (int u : S) {
+        top_k_sum1[u] = top_k_sum[u];
+        top_k_pos1[u] = top_k_pos[u];
+    }
 
-    // todo: sort B
-    reverse(B.begin(), B.end());
+    vector<double> sigma(n);
+    for (int i = 0; i < S.size(); i++) {
+        int u = S[i];
+        sigma[u] = vertex_weight[u] + 0.5 * top_k_sum[u];
+    }
 
-    for (int v : B) {
-        C.push_back(v);
-        S.erase(find(S.begin(), S.end(), v));
-        search(C, S);
+    sort(S.begin(), S.end(), [&](int u, int v) { return sigma[u] > sigma[v]; });
+
+    double upper = C_weight;
+    for (int i = 0; i < k - 1; i++) {
+        int u = S[i];
+        upper += sigma[u];
+    }
+    int i = 0;
+    for (; i < S.size() - (k - 1); i++) {
+        int u = S[i];
+        upper += sigma[S[i + k - 1]];
+        if (upper <= lb) break;
+
+        C.push_back(u);
+        C_weight += vertex_weight[u];
+
+        vector<int> S1;
+        for (int j = i + 1; j < S.size(); j++) {
+            int v = S[j];
+            S1.push_back(v);
+
+            bitmap[v][v_to_id[v][u]] = 0;
+            if (i == 0) {
+                if (v_to_id[v][u] < top_k_pos[v]) {
+                    top_k_sum[v] -= mat[v][u];
+                } else {
+                    int i = top_k_pos[v];
+                    top_k_sum[v] -= mat[v][id_to_v[v][i]];
+                    i--;
+                    while (i >= 0 && bitmap[v][i] == 0) i--;
+                    top_k_pos[v] = i;
+                }
+            } else {
+                if (v_to_id[v][u] <= top_k_pos[v]) {
+                    int pos = bitmap[v]._Find_next(top_k_pos[v]);
+                    top_k_pos[v] = pos;
+                    top_k_sum[v] += mat[v][id_to_v[v][pos]] - mat[u][v];
+                }
+            }
+
+            vertex_weight[v] += mat[u][v];
+        }
+
+        search(C, S1);
+
         C.pop_back();
+        C_weight -= vertex_weight[u];
+        for (int j = i + 1; j < S.size(); j++) {
+            int v = S[j];
+            vertex_weight[v] -= mat[u][v];
+        }
+
+        upper -= sigma[S[i]];
+    }
+
+    for (int j = i - 1; j >= 0; j--) {
+        int u = S[j];
+        for (int s = j + 1; s < S.size(); s++) {
+            int v = S[s];
+            bitmap[v][v_to_id[v][u]] = 1;
+        }
+    }
+
+    for (int u : S) {
+        top_k_sum[u] = top_k_sum1[u];
+        top_k_pos[u] = top_k_pos1[u];
     }
 }
 
-vector<int> reorder() {
-    vector<double> d_max(n);
-    for (int i = 0; i < n; i++) {
-        vector<double> dis;
-        for (int j = 0; j < n; j++) {
-            if (j == i) continue;
-            dis.push_back(mat[i][j]);
+void init() {
+    C_weight = 0.0;
+    vertex_weight.resize(n, 0.0);
+    top_k_sum.resize(n);
+    top_k_pos.resize(n);
+
+    bitmap.resize(n, bitset<MAX_N>(n));
+    v_to_id.resize(n, vector<int>(n));
+    id_to_v.resize(n, vector<int>(n));
+
+    vector<int> order(n);
+    iota(order.begin(), order.end(), 0);
+    for (int u = 0; u < n; u++) {
+        sort(order.begin(), order.end(),
+             [&](int v1, int v2) { return mat[u][v1] > mat[u][v2]; });
+
+        id_to_v[u] = order;
+        for (int i = 0; i < n; i++) {
+            v_to_id[u][order[i]] = i;
         }
-        sort(dis.begin(), dis.end());
-        double d_max_sum = 0.0;
-        for (int j = 0; j < m - 1; j++) {
-            d_max_sum += dis[dis.size() - 1 - j];
+
+        for (int i = 0; i < n; i++) {
+            bitmap[u][i] = 1;
         }
-        d_max[i] = d_max_sum;
     }
 
-    vector<int> S(n);
-    iota(S.begin(), S.end(), 0);
-    sort(S.begin(), S.end(), [&](int i, int j) { return d_max[i] < d_max[j]; });
-
-    return S;
+    for (int u = 0; u < n; u++) {
+        double sum = 0.0;
+        for (int i = 0; i < m - 1; i++) {
+            sum += mat[u][id_to_v[u][i]];
+        }
+        top_k_sum[u] = sum;
+        top_k_pos[u] = m - 2;
+    }
 }
 
 void start_search() {
+    init();
     vector<int> C;
-    // vector<int> S(n);
-    // iota(S.begin(), S.end(), 0);
-    vector<int> S = reorder();
+    vector<int> S(n);
+    iota(S.begin(), S.end(), 0);
     search(C, S);
 }
 
