@@ -50,9 +50,9 @@ void read_instance(const string& path) {
     }
 }
 
-double get_wall_time(){
+double get_wall_time() {
     struct timeval time;
-    if (gettimeofday(&time,NULL)){
+    if (gettimeofday(&time, NULL)) {
         //  Handle error
         return 0;
     }
@@ -110,11 +110,40 @@ bool validate(const vector<int>& sol, double expected) {
 double time() { return get_wall_time() - start_time; }
 
 vector<int> heuristic() {
-    vector<int> sol;
+    vector<int> C;
+    vector<int> S(n);
+    iota(S.begin(), S.end(), 0);
     for (int i = 0; i < m; i++) {
-        sol.push_back(i);
+        int k = m - C.size();
+        int u_selected = -1;
+        double max_sigma = -1.0;
+        for (int u : S) {
+            double vertex_weight = 0;
+            for (int v : C) {
+                vertex_weight += mat[u][v];
+            }
+            vector<double> dis;
+            for (int v : S) {
+                dis.push_back(mat[u][v]);
+            }
+            double top_k_sum = 0.0;
+            sort(dis.begin(), dis.end(), greater<>());
+            for (int i = 0; i < k - 1; i++) {
+                top_k_sum += dis[i];
+            }
+            double sigma = vertex_weight + 0.5 * top_k_sum;
+            if (sigma > max_sigma) {
+                max_sigma = sigma;
+                u_selected = u;
+            }
+        }
+
+        int u = u_selected;
+        C.push_back(u);
+        S.erase(find(S.begin(), S.end(), u));
     }
-    return sol;
+
+    return C;
 }
 
 void search(vector<int>& C, vector<int> S) {
