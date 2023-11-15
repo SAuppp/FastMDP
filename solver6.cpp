@@ -145,16 +145,6 @@ void search(vector<int>& C, vector<int> S) {
 
     sort(S.begin(), S.end(), [&](int u, int v) { return sigma[u] > sigma[v]; });
 
-    // 目前是 top-(k-1) sum
-    // 我们将其修改为 top-(k-2) sum
-    for (int u : S) {
-        int i = top_k_pos[u];
-        top_k_sum[u] -= mat[u][id_to_v[u][i]];
-        i--;
-        while (i >= 0 && bitmap[u][i] == 0) i--;
-        top_k_pos[u] = i;
-    }
-
     double upper = C_weight;
     for (int i = 0; i < k - 1; i++) {
         int u = S[i];
@@ -173,12 +163,26 @@ void search(vector<int>& C, vector<int> S) {
         for (int j = i + 1; j < S.size(); j++) {
             int v = S[j];
             S1.push_back(v);
+
             bitmap[v][v_to_id[v][u]] = 0;
-            if (v_to_id[v][u] <= top_k_pos[v]) {
-                int pos = bitmap[v]._Find_next(top_k_pos[v]);
-                top_k_pos[v] = pos;
-                top_k_sum[v] += mat[v][id_to_v[v][pos]] - mat[u][v];
+            if (i == 0) {
+                if (v_to_id[v][u] < top_k_pos[v]) {
+                    top_k_sum[v] -= mat[v][u];
+                } else {
+                    int i = top_k_pos[v];
+                    top_k_sum[v] -= mat[v][id_to_v[v][i]];
+                    i--;
+                    while (i >= 0 && bitmap[v][i] == 0) i--;
+                    top_k_pos[v] = i;
+                }
+            } else {
+                if (v_to_id[v][u] <= top_k_pos[v]) {
+                    int pos = bitmap[v]._Find_next(top_k_pos[v]);
+                    top_k_pos[v] = pos;
+                    top_k_sum[v] += mat[v][id_to_v[v][pos]] - mat[u][v];
+                }
             }
+
             vertex_weight[v] += mat[u][v];
         }
 
@@ -226,7 +230,7 @@ void init() {
 
         id_to_v[u] = order;
         for (int i = 0; i < n; i++) {
-             v_to_id[u][order[i]] = i;
+            v_to_id[u][order[i]] = i;
         }
 
         for (int i = 0; i < n; i++) {
