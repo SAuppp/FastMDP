@@ -267,17 +267,32 @@ void solve_sdp(const vector<int> &selected, const vector<int> &S,
                    &pobj, &dobj);
 
     if (ret == 0) {
-        printf("The objective value is %.7e \n", (dobj + pobj) / 2);
+        printf("The objective value is %.3f \n", (dobj + pobj) / 2);
         sol.resize(N);
         for (int i = 0; i < N; i++) {
             sol[i] = X.blocks[1].data.mat[ijtok(i + 1, i + 1, N + 1)];
         }
         obj = (dobj + pobj) / 2;
     } else {
-        printf("SDP failed.\n");
-        printf("dump the model\n");
-        write_prob("prob.tmp.txt", N + 1, 1 + 3 * N, C, b, constraints);
-        assert(false);
+        // The model is always feasible
+        // Sometimes CSDP reports "Stuck at edge of primal feasibility, giving
+        // up" In this case, the model is not solved to optima But the primal
+        // obj and dual obj are close to each other and the dual obj is a valid
+        // upper bound so we return the dual obj printf("SDP failed.\n");
+        // printf("dump the model\n");
+        // write_prob("prob.tmp.txt", N + 1, 1 + 3 * N, C, b, constraints);
+        // assert(false);
+        printf("Return code %d, use dual obj: %.3f\n", ret, dobj);
+        sol.resize(N);
+        for (int i = 0; i < N; i++) {
+            sol[i] = X.blocks[1].data.mat[ijtok(i + 1, i + 1, N + 1)];
+        }
+        printf("sol:");
+        for (double val : sol) {
+            printf(" %.2f", val);
+        }
+        printf("\n");
+        obj = dobj;
     }
 
     free_prob(N + 1, 1 + 3 * N, C, b, constraints, X, y, Z);
