@@ -127,31 +127,12 @@ void search(vector<int>& C, vector<int> S) {
     if (k > S.size()) return;
 
     vector<double> sigma(n);
-    vector<double> sigma1(n, -1.0);
     for (int i = 0; i < S.size(); i++) {
         int u = S[i];
         sigma[u] = vertex_weight[u] + 0.5 * top_k_sum[u];
-        sigma1[u] = vertex_weight[u] + top_k_sum[u];
     }
 
-    sort(S.begin(), S.end(),
-         [&](int u, int v) { return sigma1[u] > sigma1[v]; });
-    vector<int> S1 = S;
-    sort(S1.begin(), S1.end(),
-         [&](int u, int v) { return sigma[u] > sigma[v]; });
-    // 每个 v 按照 sigma 排序后的 index
-    vector<int> index1(n);
-    vector<double> sigma_sorted(n, -1.0);
-    for (int i = 0; i < S1.size(); i++) {
-        int u = S1[i];
-        index1[u] = i;
-        sigma_sorted[i] = sigma[u];
-    }
-    int pos = k - 1;
-    double sum = 0.0;
-    for (int i = 0; i < k; i++) {
-        sum += sigma_sorted[i];
-    }
+    sort(S.begin(), S.end(), [&](int u, int v) { return sigma[u] > sigma[v]; });
 
     // 目前是 top-(k-1) sum
     // 我们将其修改为 top-(k-2) sum
@@ -163,10 +144,15 @@ void search(vector<int>& C, vector<int> S) {
         top_k_pos[u] = i;
     }
 
+    double upper = C_weight;
+    for (int i = 0; i < k - 1; i++) {
+        int u = S[i];
+        upper += sigma[u];
+    }
     int i = 0;
     for (; i < S.size() - (k - 1); i++) {
         int u = S[i];
-        int upper = C_weight + sum;
+        upper += sigma[S[i + k - 1]];
         if (upper <= lb) break;
 
         C.push_back(u);
@@ -195,13 +181,7 @@ void search(vector<int>& C, vector<int> S) {
             vertex_weight[v] -= mat[u][v];
         }
 
-        if (index1[u] <= pos) {
-            sum -= sigma_sorted[index1[u]];
-            pos++;
-            while (pos < S.size() && sigma_sorted[pos] < 0.0) pos++;
-            sum += sigma_sorted[pos];
-        }
-        sigma_sorted[index1[u]] = -1.0;
+        upper -= sigma[S[i]];
     }
 
     for (int j = i - 1; j >= 0; j--) {
