@@ -142,16 +142,6 @@ void search(vector<int>& C, vector<int> S) {
 
     sort(S.begin(), S.end(), [&](int u, int v) { return sigma[u] > sigma[v]; });
 
-    // 目前是 top-(k-1) sum
-    // 我们将其修改为 top-(k-2) sum
-    for (int u : S) {
-        int i = top_k_pos[u];
-        top_k_sum[u] -= d_sorted[u][i];
-        i--;
-        while (i >= 0 && d_sorted[u][i] < 0.0) i--;
-        top_k_pos[u] = i;
-    }
-
     double upper = C_weight;
     for (int i = 0; i < k - 1; i++) {
         int u = S[i];
@@ -170,13 +160,31 @@ void search(vector<int>& C, vector<int> S) {
         for (int j = i + 1; j < S.size(); j++) {
             int v = S[j];
             S1.push_back(v);
-            d_sorted[v][index_sorted[v][u]] = -1.0;
-            if (index_sorted[v][u] <= top_k_pos[v]) {
-                int pos = top_k_pos[v] + 1;
-                while (d_sorted[v][pos] < 0.0) pos++;
-                top_k_pos[v] = pos;
-                top_k_sum[v] += d_sorted[v][pos] - mat[u][v];
+            if (i == 0) {
+                // 目前是 top-(k-1) sum
+                // 我们将其修改为 top-(k-2) sum
+                if (index_sorted[v][u] < top_k_pos[v]) {
+                    // 不需要修改 pos
+                    // 修改 sum 即可
+                    top_k_sum[v] -= mat[u][v];
+                } else {
+                    int i = top_k_pos[v];
+                    top_k_sum[v] -= d_sorted[v][i];
+                    i--;
+                    while (i >= 0 && d_sorted[v][i] < 0.0) i--;
+                    top_k_pos[v] = i;
+                }
+                d_sorted[v][index_sorted[v][u]] = -1.0;
+            } else {
+                d_sorted[v][index_sorted[v][u]] = -1.0;
+                if (index_sorted[v][u] <= top_k_pos[v]) {
+                    int pos = top_k_pos[v] + 1;
+                    while (d_sorted[v][pos] < 0.0) pos++;
+                    top_k_pos[v] = pos;
+                    top_k_sum[v] += d_sorted[v][pos] - mat[u][v];
+                }
             }
+
             vertex_weight[v] += mat[u][v];
         }
 
