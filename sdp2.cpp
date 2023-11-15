@@ -403,7 +403,7 @@ void search() {
         pq.push(node2);
     }
 
-    printf("opt: %.3f\n", lb);
+    printf("opt: %f\n", lb);
 }
 
 // 读取一个问题，计算其上界
