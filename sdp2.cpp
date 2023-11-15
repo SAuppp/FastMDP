@@ -275,6 +275,9 @@ void solve_sdp(const vector<int> &selected, const vector<int> &S,
         obj = (dobj + pobj) / 2;
     } else {
         printf("SDP failed.\n");
+        printf("dump the model\n");
+        write_prob("prob.tmp.txt", N + 1, 1 + 3 * N, C, b, constraints);
+        assert(false);
     }
 
     free_prob(N + 1, 1 + 3 * N, C, b, constraints, X, y, Z);
