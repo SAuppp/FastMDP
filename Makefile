@@ -16,9 +16,3 @@ test_bound: test_bound.cpp
 sdp: sdp.cpp
 	g++ -O3 -fopenmp -I/home/afkbrb/csdp/Csdp-releases-6.2.0/include sdp.cpp -o sdp -L/home/afkbrb/csdp/Csdp-releases-6.2.0/lib -lsdp -Wl,--no-as-needed -lmkl_intel_lp64 -lmkl_intel_thread -lmkl_core -liomp5 -lpthread -lm -ldl
 
-sdp1: sdp1.cpp
-	g++ -O3 -fopenmp -I/home/afkbrb/csdp/Csdp-releases-6.2.0/include sdp1.cpp -o sdp1 -L/home/afkbrb/csdp/Csdp-releases-6.2.0/lib -lsdp -Wl,--no-as-needed -lmkl_intel_lp64 -lmkl_intel_thread -lmkl_core -liomp5 -lpthread -lm -ldl
-
-sdp2: sdp2.cpp
-	g++ -O3 -fopenmp -I/home/afkbrb/csdp/Csdp-releases-6.2.0/include sdp2.cpp -o sdp2 -L/home/afkbrb/csdp/Csdp-releases-6.2.0/lib -lsdp -Wl,--no-as-needed -lmkl_intel_lp64 -lmkl_intel_thread -lmkl_core -liomp5 -lpthread -lm -ldl
-
