@@ -1,4 +1,5 @@
 #include <bits/stdc++.h>
+#include <sys/time.h>
 using namespace std;
 
 int n;
@@ -44,6 +45,15 @@ void read_instance(const string& path) {
     for (int i = 0; i < n; i++) {
         mat[i][i] = -1.0;
     }
+}
+
+double get_wall_time(){
+    struct timeval time;
+    if (gettimeofday(&time,NULL)){
+        //  Handle error
+        return 0;
+    }
+    return (double)time.tv_sec + (double)time.tv_usec * .000001;
 }
 
 double get_obj(const vector<int>& sol) {
@@ -94,7 +104,7 @@ bool validate(const vector<int>& sol, double expected) {
     return true;
 }
 
-double time() { return (clock() - start_time) / CLOCKS_PER_SEC; }
+double time() { return get_wall_time() - start_time; }
 
 vector<int> heuristic() {
     vector<int> sol;
@@ -269,16 +279,16 @@ int main(int argc, char** argv) {
 
     read_instance(path);
 
-    double heuristic_start = clock();
+    double heuristic_start = get_wall_time();
     best = heuristic();
-    double heuristic_time = (clock() - start) / CLOCKS_PER_SEC;
+    double heuristic_time = get_wall_time() - heuristic_start;
     lb = get_obj(best);
     printf("lb: %f\n", lb);
     printf("heuristic time: %.3f\n", heuristic_time);
 
-    start_time = clock();
+    start_time = get_wall_time();
     start_search();
-    double search_time = (clock() - start_time) / CLOCKS_PER_SEC;
+    double search_time = get_wall_time() - start_time;
     printf("search time: %.3f\n", search_time);
     printf("total time: %.3f\n", heuristic_time + search_time);
     printf("node explored: %lu\n", node_explored);

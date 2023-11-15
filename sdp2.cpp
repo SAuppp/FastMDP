@@ -1,4 +1,5 @@
 #include <bits/stdc++.h>
+#include <sys/time.h>
 using namespace std;
 
 /*
@@ -36,6 +37,15 @@ int write_prob(char *fname, int n, int k, struct blockmatrix C, double *a,
 int n;
 int m;
 vector<vector<double>> mat;
+
+double get_wall_time(){
+    struct timeval time;
+    if (gettimeofday(&time,NULL)){
+        //  Handle error
+        return 0;
+    }
+    return (double)time.tv_sec + (double)time.tv_usec * .000001;
+}
 
 void read_instance(const string &path) {
     fstream in(path);
@@ -424,10 +434,14 @@ int main(int argc, char **argv) {
 
     read_instance(path);
 
-    double start_time = clock();
+    double cpu_time_start = clock();
+    auto wall_time_start = get_wall_time();
     search();
-    double search_time = (clock() - start_time) / CLOCKS_PER_SEC;
-    printf("search time: %.3f\n", search_time);
+    double cpu_time = (clock() - cpu_time_start) / CLOCKS_PER_SEC;
+    auto duration = get_wall_time() - wall_time_start;
+    printf("cpu time: %.3f\n", cpu_time);
+    printf("wall time: %.3f\n", duration);
+
 
     return 0;
 }
