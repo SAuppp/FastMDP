@@ -38,9 +38,16 @@ int n;
 int m;
 vector<vector<double>> mat;
 
-double get_wall_time(){
+vector<int> best;
+double lb;
+uint64_t node_count = 0;
+uint64_t node_explored = 0;
+
+double tol = 1e-5;
+
+double get_wall_time() {
     struct timeval time;
-    if (gettimeofday(&time,NULL)){
+    if (gettimeofday(&time, NULL)) {
         //  Handle error
         return 0;
     }
@@ -81,6 +88,44 @@ double get_obj(const vector<int> &sol) {
         }
     }
     return total_distance;
+}
+
+bool double_eq(double a, double b, double tol) {
+    return abs(a - b) <= abs(b) * tol + tol;
+}
+
+bool double_gt(double a, double b, double tol) {
+    return (a - b) > abs(b) * tol + tol;
+}
+
+bool validate(const vector<int> &sol, double expected) {
+    vector<bool> exists(n, false);
+    if (sol.size() != m) {
+        fprintf(stderr, "solution size is [%d], expected [%d]\n",
+                (int)sol.size(), m);
+        return false;
+    }
+
+    for (int i : sol) {
+        if (!(i >= 0 && i < n)) {
+            fprintf(stderr, "element [%d] out of range\n", i);
+            return false;
+        }
+        if (exists[i]) {
+            fprintf(stderr, "element [%d] duplicated\n", i);
+            return false;
+        }
+        exists[i] = true;
+    }
+
+    double obj = get_obj(sol);
+
+    if (!double_eq(obj, expected, tol)) {
+        fprintf(stderr, "obj: %f, expected: %f\n", obj, expected);
+        return false;
+    }
+
+    return true;
 }
 
 struct search_node_t {
@@ -271,13 +316,14 @@ void solve_sdp(const vector<int> &selected, const vector<int> &S,
         constraints[1 + 2 * N + i].blocks = blockptr;
     }
 
+    // disable stdout
     initsoln(N + 1, 1 + 3 * N, C, b, constraints, &X, &y, &Z);
 
     ret = easy_sdp(N + 1, 1 + 3 * N, C, b, constraints, offset, &X, &y, &Z,
                    &pobj, &dobj);
 
     if (ret == 0) {
-        printf("The objective value is %.3f \n", (dobj + pobj) / 2);
+        // printf("The objective value is %.3f \n", (dobj + pobj) / 2);
         sol.resize(N);
         for (int i = 0; i < N; i++) {
             sol[i] = X.blocks[1].data.mat[ijtok(i + 1, i + 1, N + 1)];
@@ -292,28 +338,31 @@ void solve_sdp(const vector<int> &selected, const vector<int> &S,
         // printf("dump the model\n");
         // write_prob("prob.tmp.txt", N + 1, 1 + 3 * N, C, b, constraints);
         // assert(false);
-        printf("Return code %d, use dual obj: %.3f\n", ret, dobj);
+        // printf("Return code %d, use dual obj: %.3f\n", ret, dobj);
         sol.resize(N);
         for (int i = 0; i < N; i++) {
             sol[i] = X.blocks[1].data.mat[ijtok(i + 1, i + 1, N + 1)];
         }
-        printf("sol:");
-        for (double val : sol) {
-            printf(" %.2f", val);
-        }
-        printf("\n");
+        // printf("sol:");
+        // for (double val : sol) {
+        //     printf(" %.2f", val);
+        // }
+        // printf("\n");
         obj = dobj;
     }
 
     free_prob(N + 1, 1 + 3 * N, C, b, constraints, X, y, Z);
 }
 
+vector<int> heuristic() {
+    vector<int> sol;
+    for (int i = 0; i < m; i++) {
+        sol.push_back(i);
+    }
+    return sol;
+}
+
 void search() {
-    double lb = 0.0;
-    vector<int> best;
-
-    uint64_t node_count = 0;
-
     auto cmp = [](search_node_t lhs, search_node_t rhs) {
         return lhs.obj < rhs.obj;
     };
@@ -327,33 +376,30 @@ void search() {
     pq.push(root);
 
     while (pq.size()) {
+        node_explored++;
+
         search_node_t node = pq.top();
         pq.pop();
+
+        if (node.obj <= lb) break;
+
+        if (node_explored > 1) {
+            double gap = 100.0 * (node.obj - lb) / lb;
+            fprintf(stderr, "node: %lu, lb: %.3f, ub: %.3f, gap: %.2f%%\n",
+                    node_explored, lb, node.obj, gap);
+            fflush(stderr);
+        }
 
         auto &C = node.C;
         auto &S = node.S;
 
-        printf("node: %lu, parent: %lu, obj: %.3f\n", node.id, node.parent,
-               node.obj);
-        printf("C:");
-        for (int u : C) {
-            printf(" %d", u);
-        }
-        printf("\n");
-        printf("S:");
-        for (int u : S) {
-            printf(" %d", u);
-        }
-        printf("\n");
-
-        if (node.obj <= lb) continue;           // pruned
         if (S.size() < m - C.size()) continue;  // infeasible
         if (C.size() == m) {
             double obj1 = get_obj(C);
             if (obj1 > lb) {
                 lb = obj1;
                 best = C;
-                printf("node: %lu, lb: %.3f\n", node.id, lb);
+                fprintf(stderr, "node: %lu, lb: %.3f\n", node_explored, lb);
             }
             continue;  // exhausted
         }
@@ -361,6 +407,13 @@ void search() {
         vector<double> sol;
         double obj;
         solve_sdp(node.C, node.S, sol, obj);
+
+        if (node_explored == 1) {
+            double gap = 100.0 * (obj - lb) / lb;
+            fprintf(stderr, "at root node, lb: %.3f, ub: %.3f, gap: %.2f%%\n",
+                    lb, obj, gap);
+            fflush(stderr);
+        }
 
         // selected the vertex closest to 0.5 to branch
         double min_delta = 2.0;
@@ -390,7 +443,8 @@ void search() {
         if (obj1 > lb) {
             lb = obj1;
             best = C1;
-            printf("heuristic solution, node: %lu, lb: %.3f\n", node.id, lb);
+            fprintf(stderr, "heuristic solution, node: %lu, lb: %.3f\n",
+                    node_explored, lb);
         }
 
         // branch
@@ -412,17 +466,17 @@ void search() {
         node2.id = ++node_count;
         pq.push(node2);
     }
-
-    printf("opt: %f\n", lb);
 }
 
 // 读取一个问题，计算其上界
 int main(int argc, char **argv) {
+    freopen("/dev/null", "w", stdout);
+
     string path;
     if (argc == 2) {
         path = argv[1];
     } else {
-        printf("usage: %s <instance>\n", argv[0]);
+        fprintf(stderr, "usage: %s <instance>\n", argv[0]);
         return 0;
     }
 
@@ -430,18 +484,30 @@ int main(int argc, char **argv) {
     int len = path.find('.') - start;
     string instance = path.substr(start, len);
 
-    printf("instance: %s\n", instance.c_str());
+    fprintf(stderr, "instance: %s\n", instance.c_str());
 
     read_instance(path);
+
+    double heuristic_start = get_wall_time();
+    best = heuristic();
+    double heuristic_time = get_wall_time() - heuristic_start;
+    lb = get_obj(best);
+    fprintf(stderr, "lb: %f\n", lb);
+    fprintf(stderr, "heuristic time: %.3f\n", heuristic_time);
 
     double cpu_time_start = clock();
     auto wall_time_start = get_wall_time();
     search();
     double cpu_time = (clock() - cpu_time_start) / CLOCKS_PER_SEC;
-    auto duration = get_wall_time() - wall_time_start;
-    printf("cpu time: %.3f\n", cpu_time);
-    printf("wall time: %.3f\n", duration);
+    auto wall_time = get_wall_time() - wall_time_start;
+    fprintf(stderr, "search cpu time: %.3f\n", cpu_time);
+    fprintf(stderr, "search wall time: %.3f\n", wall_time);
+    fprintf(stderr, "total time: %.3f\n", heuristic_time + wall_time);
+    fprintf(stderr, "node explored: %lu\n", node_explored);
+    fprintf(stderr, "total node: %lu\n", node_count);
+    fprintf(stderr, "opt: %f\n", lb);
 
+    validate(best, lb);
 
     return 0;
 }
