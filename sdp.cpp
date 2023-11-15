@@ -45,6 +45,11 @@ uint64_t node_explored = 0;
 
 double tol = 1e-5;
 
+int timelimit = 3600;
+
+double search_time_start = 0.0;
+int is_proven_optima = 1;
+
 double get_wall_time() {
     struct timeval time;
     if (gettimeofday(&time, NULL)) {
@@ -53,6 +58,8 @@ double get_wall_time() {
     }
     return (double)time.tv_sec + (double)time.tv_usec * .000001;
 }
+
+double duration() { return get_wall_time() - search_time_start; }
 
 void read_instance(const string &path) {
     fstream in(path);
@@ -376,6 +383,11 @@ void search() {
     pq.push(root);
 
     while (pq.size()) {
+        if (duration() > timelimit) {
+            is_proven_optima = 0;
+            break;
+        }
+
         node_explored++;
 
         search_node_t node = pq.top();
@@ -475,8 +487,12 @@ int main(int argc, char **argv) {
     string path;
     if (argc == 2) {
         path = argv[1];
+    } else if (argc == 3) {
+        path = argv[1];
+        timelimit = atoi(argv[2]);
     } else {
-        fprintf(stderr, "usage: %s <instance>\n", argv[0]);
+        fprintf(stderr, "usage: %s <instance> [timelimit (seconds)]\n",
+                argv[0]);
         return 0;
     }
 
@@ -485,6 +501,7 @@ int main(int argc, char **argv) {
     string instance = path.substr(start, len);
 
     fprintf(stderr, "instance: %s\n", instance.c_str());
+    fprintf(stderr, "time limit: %d seconds\n", timelimit);
 
     read_instance(path);
 
@@ -496,16 +513,17 @@ int main(int argc, char **argv) {
     fprintf(stderr, "heuristic time: %.3f\n", heuristic_time);
 
     double cpu_time_start = clock();
-    auto wall_time_start = get_wall_time();
+    search_time_start = get_wall_time();
     search();
     double cpu_time = (clock() - cpu_time_start) / CLOCKS_PER_SEC;
-    auto wall_time = get_wall_time() - wall_time_start;
+    double wall_time = duration();
     fprintf(stderr, "search cpu time: %.3f\n", cpu_time);
     fprintf(stderr, "search wall time: %.3f\n", wall_time);
     fprintf(stderr, "total time: %.3f\n", heuristic_time + wall_time);
     fprintf(stderr, "node explored: %lu\n", node_explored);
     fprintf(stderr, "total node: %lu\n", node_count);
     fprintf(stderr, "opt: %f\n", lb);
+    fprintf(stderr, "proven optima: %d\n", is_proven_optima);
 
     validate(best, lb);
 
