@@ -423,7 +423,11 @@ int main(int argc, char **argv) {
     printf("instance: %s\n", instance.c_str());
 
     read_instance(path);
+
+    double start_time = clock();
     search();
+    double search_time = (clock() - start_time) / CLOCKS_PER_SEC;
+    printf("search time: %.3f\n", search_time);
 
     return 0;
 }
