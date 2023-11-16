@@ -159,6 +159,106 @@ vector<int> heuristic2() {
     return C;
 }
 
+vector<int> heuristic3() {
+    // eXploring Tabu Search (XTS) from
+    // Aringhieri, Roberto, Bruglieri Maurizio, and Cordone Roberto. "Optimal
+    // results and tight bounds for the maximum diversity problem." Foundations
+    // of Computing and Decision Science 34 (2009): 73-85.
+
+    // select the edge (u, v) with largest weight
+    double u_selected = -1;
+    double v_selected = -1;
+    double max_weight = -1.0;
+    for (int u = 0; u < n; u++) {
+        for (int v = u + 1; v < n; v++) {
+            if (mat[u][v] > max_weight) {
+                max_weight = mat[u][v];
+                u_selected = u;
+                v_selected = v;
+            }
+        }
+    }
+
+    assert(u_selected != -1);
+    assert(v_selected != -1);
+
+    vector<int> C;
+    C.push_back(u_selected);
+    C.push_back(v_selected);
+    vector<int> S(n);
+    iota(S.begin(), S.end(), 0);
+    S.erase(find(S.begin(), S.end(), u_selected));
+    S.erase(find(S.begin(), S.end(), v_selected));
+
+    while (C.size() < m) {
+        int u_selected = -1;
+        double max_contribution = -1.0;
+        for (int u : S) {
+            double contribution = 0.0;
+            for (int v : C) {
+                contribution += mat[u][v];
+            }
+            if (contribution > max_contribution) {
+                max_contribution = contribution;
+                u_selected = u;
+            }
+        }
+        assert(u_selected != -1);
+        int u = u_selected;
+        C.push_back(u);
+        S.erase(find(S.begin(), S.end(), u));
+    }
+
+    // tabu search
+    while (true) {
+        int u_selected = -1;
+        int v_selected = -1;
+        double max_delta = 0.0;
+
+        for (int u : C) {
+            double u_contribution = 0.0;
+            for (int u1 : C) {
+                if (u1 == u) continue;
+                u_contribution += mat[u][u1];
+            }
+
+            for (int v : S) {
+                double v_contribution = 0.0;
+                for (int u1 : C) {
+                    if (u1 == u) continue;
+                    v_contribution += mat[u1][v];
+                }
+
+                double delta = v_contribution - u_contribution;
+                if (delta > max_delta) {
+                    max_delta = delta;
+                    u_selected = u;
+                    v_selected = v;
+                }
+            }
+        }
+
+        if (u_selected == -1) {
+            assert(v_selected == -1);
+            assert(max_delta == 0.0);
+            break;
+        }
+
+        double obj1 = get_obj(C);
+        int u = u_selected;
+        int v = v_selected;
+        C.erase(find(C.begin(), C.end(), u));
+        S.erase(find(S.begin(), S.end(), v));
+        C.push_back(v);
+        S.push_back(u);
+        double obj2 = get_obj(C);
+        assert(double_eq(obj2 - obj1, max_delta, tol));
+        printf("%.3f -> %.3f, delta: %.3f\n", obj1, obj2, max_delta);
+    }
+
+    return C;
+}
+
 int main(int argc, char** argv) {
     string path;
     int method = 2;
@@ -189,6 +289,15 @@ int main(int argc, char** argv) {
     {
         double start_time = get_wall_time();
         auto sol = heuristic2();
+        double duration = get_wall_time() - start_time;
+        double obj = get_obj(sol);
+        validate(sol, obj);
+        printf("obj: %f, time: %.3f\n", obj, duration);
+    }
+
+    {
+        double start_time = get_wall_time();
+        auto sol = heuristic3();
         double duration = get_wall_time() - start_time;
         double obj = get_obj(sol);
         validate(sol, obj);
