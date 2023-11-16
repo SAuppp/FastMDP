@@ -49,7 +49,7 @@ double tol = 1e-5;
 int timelimit = 3600;
 
 double search_time_start = 0.0;
-int is_proven_optima = 1;
+int is_proven_optimal = 1;
 double gap = 100.0;
 
 double get_wall_time() {
@@ -497,7 +497,7 @@ void search() {
 
     while (pq.size()) {
         if (duration() > timelimit) {
-            is_proven_optima = 0;
+            is_proven_optimal = 0;
             break;
         }
 
@@ -642,7 +642,7 @@ int main(int argc, char **argv) {
     fprintf(stderr, "node explored: %lu\n", node_explored);
     fprintf(stderr, "total node: %lu\n", node_count);
 
-    fprintf(stderr, "* instance %s lb %f ub %f gap(%%) %.2f time %.2f node %lu optimal %d\n", instance.c_str(), lb, ub, gap, heuristic_time + wall_time, node_explored, is_proven_optima);
+    fprintf(stderr, "* instance %s lb %f ub %f gap(%%) %.2f time %.2f node %lu optimal %d\n", instance.c_str(), lb, ub, gap, heuristic_time + wall_time, node_explored, is_proven_optimal);
 
     validate(best, lb);
 

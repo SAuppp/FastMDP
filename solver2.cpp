@@ -25,6 +25,9 @@ vector<double> vertex_weight;
 vector<double> top_k_sum;
 vector<int> top_k_pos;
 
+int is_proven_optimal = 1;
+int timelimit = 3600;
+
 void read_instance(const string& path) {
     fstream in(path);
     if (!in.is_open()) {
@@ -138,6 +141,11 @@ vector<int> heuristic() {
 }
 
 void search(vector<int>& C, vector<int> S) {
+    if (time() > timelimit) {
+        is_proven_optimal = 0;
+        return;
+    }
+
     node_explored++;
 
     // k 为还需要加入的点的个数
@@ -288,11 +296,14 @@ void start_search() {
 
 int main(int argc, char** argv) {
     string path;
-    int method = 2;
     if (argc == 2) {
         path = argv[1];
+    } else if (argc == 3) {
+        path = argv[1];
+        timelimit = atoi(argv[2]);
     } else {
-        printf("usage: %s <instance>\n", argv[0]);
+        fprintf(stderr, "usage: %s <instance> [timelimit (seconds)]\n",
+                argv[0]);
         return 0;
     }
 
@@ -301,6 +312,7 @@ int main(int argc, char** argv) {
     string instance = path.substr(start, len);
 
     printf("instance: %s\n", instance.c_str());
+    printf("time limit: %d seconds\n", timelimit);
 
     read_instance(path);
 
@@ -314,10 +326,10 @@ int main(int argc, char** argv) {
     start_time = get_wall_time();
     start_search();
     double search_time = get_wall_time() - start_time;
-    printf("search time: %.3f\n", search_time);
-    printf("total time: %.3f\n", heuristic_time + search_time);
-    printf("node explored: %lu\n", node_explored);
-    printf("opt: %f\n", lb);
+
+    printf("* instance %s opt %f time %.2f node %lu optimal %d\n",
+           instance.c_str(), lb, heuristic_time + search_time, node_explored,
+           is_proven_optimal);
 
     validate(best, lb);
 

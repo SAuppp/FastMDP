@@ -23,10 +23,12 @@ int dominate_work_count = 0;
 
 vector<int> order;
 
-// todo: 根据数据是整数还是浮点数决定 tol
 double tol = 1e-5;
 
 vector<vector<vector<double>>> z_unsel_table;
+
+int is_proven_optimal = 1;
+int timelimit = 3600;
 
 void read_instance(const string& path) {
     fstream in(path);
@@ -188,6 +190,11 @@ double upper_bound(const vector<int>& C) {
 }
 
 void search(vector<int>& C) {
+    if (time() > timelimit) {
+        is_proven_optimal = 0;
+        return;
+    }
+
     node_explored++;
 
     if (C.size() == m) {
@@ -320,11 +327,14 @@ void start_search() {
 
 int main(int argc, char** argv) {
     string path;
-    int method = 2;
     if (argc == 2) {
         path = argv[1];
+    } else if (argc == 3) {
+        path = argv[1];
+        timelimit = atoi(argv[2]);
     } else {
-        printf("usage: %s <instance>\n", argv[0]);
+        fprintf(stderr, "usage: %s <instance> [timelimit (seconds)]\n",
+                argv[0]);
         return 0;
     }
 
@@ -333,6 +343,7 @@ int main(int argc, char** argv) {
     string instance = path.substr(start, len);
 
     printf("instance: %s\n", instance.c_str());
+    printf("time limit: %d seconds\n", timelimit);
 
     read_instance(path);
 
@@ -346,11 +357,10 @@ int main(int argc, char** argv) {
     start_time = get_wall_time();
     start_search();
     double search_time = get_wall_time() - start_time;
-    printf("search time: %.3f\n", search_time);
-    printf("total time: %.3f\n", heuristic_time + search_time);
-    printf("node explored: %lu\n", node_explored);
     printf("dominate work count: %d\n", dominate_work_count);
-    printf("opt: %f\n", lb);
+    printf("* instance %s opt %f time %.2f node %lu optimal %d\n",
+           instance.c_str(), lb, heuristic_time + search_time, node_explored,
+           is_proven_optimal);
 
     validate(best, lb);
 
