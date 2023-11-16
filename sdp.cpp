@@ -40,6 +40,7 @@ vector<vector<double>> mat;
 
 vector<int> best;
 double lb;
+double ub;
 uint64_t node_count = 0;
 uint64_t node_explored = 0;
 
@@ -49,6 +50,7 @@ int timelimit = 3600;
 
 double search_time_start = 0.0;
 int is_proven_optima = 1;
+double gap = 100.0;
 
 double get_wall_time() {
     struct timeval time;
@@ -422,10 +424,16 @@ void search() {
         search_node_t node = pq.top();
         pq.pop();
 
-        if (node.obj <= lb) break;
+        if (node.obj <= lb) {
+            ub = lb;
+            gap = 0.0;
+            break;
+        }
+
+        ub = node.obj;
 
         if (node_explored > 1) {
-            double gap = 100.0 * (node.obj - lb) / lb;
+            gap = 100.0 * (node.obj - lb) / lb;
             fprintf(stderr, "node: %lu, lb: %.3f, ub: %.3f, gap: %.2f%%\n",
                     node_explored, lb, node.obj, gap);
             fflush(stderr);
@@ -450,9 +458,10 @@ void search() {
         solve_sdp(node.C, node.S, sol, obj);
 
         if (node_explored == 1) {
-            double gap = 100.0 * (obj - lb) / lb;
-            fprintf(stderr, "at root node, lb: %.3f, ub: %.3f, gap: %.2f%%\n",
-                    lb, obj, gap);
+            gap = 100.0 * (obj - lb) / lb;
+            ub = obj;
+            fprintf(stderr, "node: %lu, lb: %.3f, ub: %.3f, gap: %.2f%%\n",
+                    node_explored, lb, obj, gap);
             fflush(stderr);
         }
 
@@ -548,11 +557,10 @@ int main(int argc, char **argv) {
     double wall_time = duration();
     fprintf(stderr, "search cpu time: %.3f\n", cpu_time);
     fprintf(stderr, "search wall time: %.3f\n", wall_time);
-    fprintf(stderr, "total time: %.3f\n", heuristic_time + wall_time);
     fprintf(stderr, "node explored: %lu\n", node_explored);
     fprintf(stderr, "total node: %lu\n", node_count);
-    fprintf(stderr, "opt: %f\n", lb);
-    fprintf(stderr, "proven optima: %d\n", is_proven_optima);
+
+    fprintf(stderr, "* instance %s lb %f ub %f gap(%%) %.2f time %.2f node %lu optimal %d\n", instance.c_str(), lb, ub, gap, heuristic_time + wall_time, node_explored, is_proven_optima);
 
     validate(best, lb);
 
