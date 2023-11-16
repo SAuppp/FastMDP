@@ -127,6 +127,38 @@ vector<int> heuristic1() {
     return C;
 }
 
+// The D2 method from
+// Glover, Fred, Ching-Chung Kuo, and Krishna S. Dhir. "Heuristic algorithms for
+// the maximum diversity problem." Journal of information and Optimization
+// Sciences 19.1 (1998): 109-132.
+vector<int> heuristic2() {
+    vector<int> C(n);
+    iota(C.begin(), C.end(), 0);
+
+    while (C.size() > m) {
+        int u_selected = -1;
+        double min_dis_sum = DBL_MAX;
+
+        for (int u : C) {
+            double dis_sum = 0.0;
+            for (int v : C) {
+                if (u == v) continue;
+                dis_sum += mat[u][v];
+            }
+            if (dis_sum < min_dis_sum) {
+                min_dis_sum = dis_sum;
+                u_selected = u;
+            }
+        }
+
+        assert(u_selected != -1);
+        int u = u_selected;
+        C.erase(find(C.begin(), C.end(), u));
+    }
+
+    return C;
+}
+
 int main(int argc, char** argv) {
     string path;
     int method = 2;
@@ -148,6 +180,15 @@ int main(int argc, char** argv) {
     {
         double start_time = get_wall_time();
         auto sol = heuristic1();
+        double duration = get_wall_time() - start_time;
+        double obj = get_obj(sol);
+        validate(sol, obj);
+        printf("obj: %f, time: %.3f\n", obj, duration);
+    }
+
+    {
+        double start_time = get_wall_time();
+        auto sol = heuristic2();
         double duration = get_wall_time() - start_time;
         double obj = get_obj(sol);
         validate(sol, obj);
