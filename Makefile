@@ -16,3 +16,5 @@ test_bound: test_bound.cpp
 sdp: sdp.cpp
 	g++ -O3 -fopenmp -I/home/afkbrb/csdp/Csdp-releases-6.2.0/include sdp.cpp -o sdp -L/home/afkbrb/csdp/Csdp-releases-6.2.0/lib -lsdp -Wl,--no-as-needed -lmkl_intel_lp64 -lmkl_intel_thread -lmkl_core -liomp5 -lpthread -lm -ldl
 
+heuristic: heuristic.cpp
+	g++ -O3 -o heuristic heuristic.cpp
