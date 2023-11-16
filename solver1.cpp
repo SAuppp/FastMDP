@@ -107,11 +107,31 @@ bool validate(const vector<int>& sol, double expected) {
 double time() { return get_wall_time() - start_time; }
 
 vector<int> heuristic() {
-    vector<int> sol;
-    for (int i = 0; i < m; i++) {
-        sol.push_back(i);
+    vector<int> C(n);
+    iota(C.begin(), C.end(), 0);
+
+    while (C.size() > m) {
+        int u_selected = -1;
+        double min_dis_sum = DBL_MAX;
+
+        for (int u : C) {
+            double dis_sum = 0.0;
+            for (int v : C) {
+                if (u == v) continue;
+                dis_sum += mat[u][v];
+            }
+            if (dis_sum < min_dis_sum) {
+                min_dis_sum = dis_sum;
+                u_selected = u;
+            }
+        }
+
+        assert(u_selected != -1);
+        int u = u_selected;
+        C.erase(find(C.begin(), C.end(), u));
     }
-    return sol;
+
+    return C;
 }
 
 void search(vector<int>& C, vector<int> S) {
