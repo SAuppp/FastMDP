@@ -209,13 +209,26 @@ vector<int> heuristic3() {
         S.erase(find(S.begin(), S.end(), u));
     }
 
+    double max_obj = get_obj(C);
+    vector<int> best = C;
+
     // tabu search
-    while (true) {
+
+    vector<int> leave_tabu(n, INT_MIN);
+    vector<int> enter_tabu(n, INT_MIN);
+
+    int tenure = 1000;
+    int iter = 0;
+    while (iter++ < 100000) {
         int u_selected = -1;
         int v_selected = -1;
-        double max_delta = 0.0;
+        double max_delta = -1e10;
 
         for (int u : C) {
+            if (leave_tabu[u] + tenure > iter) {
+                continue;
+            }
+
             double u_contribution = 0.0;
             for (int u1 : C) {
                 if (u1 == u) continue;
@@ -223,6 +236,8 @@ vector<int> heuristic3() {
             }
 
             for (int v : S) {
+                if (enter_tabu[v] + tenure > iter) continue;
+
                 double v_contribution = 0.0;
                 for (int u1 : C) {
                     if (u1 == u) continue;
@@ -240,8 +255,7 @@ vector<int> heuristic3() {
 
         if (u_selected == -1) {
             assert(v_selected == -1);
-            assert(max_delta == 0.0);
-            break;
+            continue;
         }
 
         double obj1 = get_obj(C);
@@ -251,12 +265,17 @@ vector<int> heuristic3() {
         S.erase(find(S.begin(), S.end(), v));
         C.push_back(v);
         S.push_back(u);
+        enter_tabu[u] = iter;
+        leave_tabu[v] = iter;
         double obj2 = get_obj(C);
         assert(double_eq(obj2 - obj1, max_delta, tol));
-        printf("%.3f -> %.3f, delta: %.3f\n", obj1, obj2, max_delta);
+        if (obj2 > max_obj) {
+            max_obj = obj2;
+            best = C;
+        }
     }
 
-    return C;
+    return best;
 }
 
 int main(int argc, char** argv) {
