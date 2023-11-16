@@ -364,40 +364,122 @@ void solve_sdp(const vector<int> &selected, const vector<int> &S,
 }
 
 vector<int> heuristic() {
+    // eXploring Tabu Search (XTS) from
+    // Aringhieri, Roberto, Bruglieri Maurizio, and Cordone Roberto. "Optimal
+    // results and tight bounds for the maximum diversity problem." Foundations
+    // of Computing and Decision Science 34 (2009): 73-85.
+
+    // select the edge (u, v) with largest weight
+    double u_selected = -1;
+    double v_selected = -1;
+    double max_weight = -1.0;
+    for (int u = 0; u < n; u++) {
+        for (int v = u + 1; v < n; v++) {
+            if (mat[u][v] > max_weight) {
+                max_weight = mat[u][v];
+                u_selected = u;
+                v_selected = v;
+            }
+        }
+    }
+
+    assert(u_selected != -1);
+    assert(v_selected != -1);
+
     vector<int> C;
+    C.push_back(u_selected);
+    C.push_back(v_selected);
     vector<int> S(n);
     iota(S.begin(), S.end(), 0);
-    for (int i = 0; i < m; i++) {
-        int k = m - C.size();
+    S.erase(find(S.begin(), S.end(), u_selected));
+    S.erase(find(S.begin(), S.end(), v_selected));
+
+    while (C.size() < m) {
         int u_selected = -1;
-        double max_sigma = -1.0;
+        double max_contribution = -1.0;
         for (int u : S) {
-            double vertex_weight = 0;
+            double contribution = 0.0;
             for (int v : C) {
-                vertex_weight += mat[u][v];
+                contribution += mat[u][v];
             }
-            vector<double> dis;
-            for (int v : S) {
-                dis.push_back(mat[u][v]);
-            }
-            double top_k_sum = 0.0;
-            sort(dis.begin(), dis.end(), greater<>());
-            for (int i = 0; i < k - 1; i++) {
-                top_k_sum += dis[i];
-            }
-            double sigma = vertex_weight + 0.5 * top_k_sum;
-            if (sigma > max_sigma) {
-                max_sigma = sigma;
+            if (contribution > max_contribution) {
+                max_contribution = contribution;
                 u_selected = u;
             }
         }
-
+        assert(u_selected != -1);
         int u = u_selected;
         C.push_back(u);
         S.erase(find(S.begin(), S.end(), u));
     }
 
-    return C;
+    double max_obj = get_obj(C);
+    vector<int> best = C;
+
+    // tabu search
+
+    vector<int> leave_tabu(n, INT_MIN);
+    vector<int> enter_tabu(n, INT_MIN);
+
+    int tenure = 1000;
+    int iter = 0;
+    while (iter++ < 100000) {
+        int u_selected = -1;
+        int v_selected = -1;
+        double max_delta = -1e10;
+
+        for (int u : C) {
+            if (leave_tabu[u] + tenure > iter) {
+                continue;
+            }
+
+            double u_contribution = 0.0;
+            for (int u1 : C) {
+                if (u1 == u) continue;
+                u_contribution += mat[u][u1];
+            }
+
+            for (int v : S) {
+                if (enter_tabu[v] + tenure > iter) continue;
+
+                double v_contribution = 0.0;
+                for (int u1 : C) {
+                    if (u1 == u) continue;
+                    v_contribution += mat[u1][v];
+                }
+
+                double delta = v_contribution - u_contribution;
+                if (delta > max_delta) {
+                    max_delta = delta;
+                    u_selected = u;
+                    v_selected = v;
+                }
+            }
+        }
+
+        if (u_selected == -1) {
+            assert(v_selected == -1);
+            continue;
+        }
+
+        double obj1 = get_obj(C);
+        int u = u_selected;
+        int v = v_selected;
+        C.erase(find(C.begin(), C.end(), u));
+        S.erase(find(S.begin(), S.end(), v));
+        C.push_back(v);
+        S.push_back(u);
+        enter_tabu[u] = iter;
+        leave_tabu[v] = iter;
+        double obj2 = get_obj(C);
+        assert(double_eq(obj2 - obj1, max_delta, tol));
+        if (obj2 > max_obj) {
+            max_obj = obj2;
+            best = C;
+        }
+    }
+
+    return best;
 }
 
 void search() {
