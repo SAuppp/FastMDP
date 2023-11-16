@@ -13,3 +13,8 @@ for instance in `(ls -1v dataset/GKD-b)`
 do
     ./bbmax dataset/GKD-b/$instance >> $log_file 2>&1
 done
+
+for instance in `(ls -1v dataset/SOM-a)`
+do
+    ./bbmax dataset/SOM-a/$instance >> $log_file 2>&1
+done

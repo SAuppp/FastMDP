@@ -13,3 +13,8 @@ for instance in `(ls -1v dataset/GKD-b)`
 do
     ./solver2 dataset/GKD-b/$instance >> $log_file 2>&1
 done
+
+for instance in `(ls -1v dataset/SOM-a)`
+do
+    ./solver2 dataset/SOM-a/$instance >> $log_file 2>&1
+done
