@@ -156,7 +156,7 @@ void search(vector<int>& C, vector<int> S) {
         if (current_obj > lb) {
             lb = current_obj;
             best = C;
-            printf("time: %.2f, node: %lu, lb: %.3f\n", time(), node_explored,
+            printf("time: %.3f, node: %lu, lb: %.3f\n", time(), node_explored,
                    lb);
             fflush(stdout);
         }
@@ -327,7 +327,7 @@ int main(int argc, char** argv) {
     start_search();
     double search_time = get_wall_time() - start_time;
 
-    printf("* instance %s opt %f time %.2f node %lu optimal %d\n",
+    printf("* instance %s opt %f time %.3f node %lu optimal %d\n",
            instance.c_str(), lb, heuristic_time + search_time, node_explored,
            is_proven_optimal);
 

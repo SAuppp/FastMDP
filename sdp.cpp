@@ -516,8 +516,8 @@ void search() {
 
         if (node_explored > 1) {
             gap = 100.0 * (node.obj - lb) / lb;
-            fprintf(stderr, "node: %lu, lb: %.3f, ub: %.3f, gap: %.2f%%\n",
-                    node_explored, lb, node.obj, gap);
+            fprintf(stderr, "time: %.3f, node: %lu, lb: %.3f, ub: %.3f, gap: %.2f%%\n",
+                    duration(), node_explored, lb, node.obj, gap);
             fflush(stderr);
         }
 
@@ -642,7 +642,7 @@ int main(int argc, char **argv) {
     fprintf(stderr, "node explored: %lu\n", node_explored);
     fprintf(stderr, "total node: %lu\n", node_count);
 
-    fprintf(stderr, "* instance %s lb %f ub %f gap(%%) %.2f time %.2f node %lu optimal %d\n", instance.c_str(), lb, ub, gap, heuristic_time + wall_time, node_explored, is_proven_optimal);
+    fprintf(stderr, "* instance %s lb %f ub %f gap(%%) %.2f time %.3f node %lu optimal %d\n", instance.c_str(), lb, ub, gap, heuristic_time + wall_time, node_explored, is_proven_optimal);
 
     validate(best, lb);
 
