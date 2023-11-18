@@ -12,11 +12,16 @@ lines2 = []
 with open("result/sdp_log.txt") as f:
     lines2 = [line.rstrip() for line in f if line[0] == '*']
 
+lines3 = []
+with open("result/tlinear_log.txt") as f:
+    lines3 = [line.rstrip() for line in f]
+
 num_instance = (int)(len(lines) / 5)
 assert(len(lines) == len(lines1))
 assert(len(lines) == len(lines2))
+assert(num_instance == len(lines3))
 
-print("%-10s %-10s %-10s %-10s %-10s %-10s %-10s" % ("instance", "time", "#opt", "time", "#opt", "time", "#opt"))
+print("%-10s %-10s %-10s %-10s %-10s %-10s %-10s %-10s %-10s" % ("instance", "time", "#opt", "time", "#opt", "time", "#opt", "time", "#opt"))
 
 for i in range(0, num_instance):
     split = lines[5 * i].split(" ")
@@ -62,5 +67,8 @@ for i in range(0, num_instance):
     if num_solved2 == 5:
         average_time2 = "{:.3f}".format(total_time2 / num_solved2)
 
+    num_solved3 = lines3[i].split(" ")[3]
+    average_time3 = lines3[i].split(" ")[2]
+
     name = "({}, {})".format(n, m)
-    print("%-10s %-10s %-10d %-10s %-10d %-10s %-10d" % (name, average_time, num_solved, average_time1, num_solved1, average_time2, num_solved2))
+    print("%-10s %-10s %-10d %-10s %-10d %-10s %-10s %-10s %-10d" % (name, average_time2, num_solved2, average_time1, num_solved1, average_time3, num_solved3, average_time, num_solved))
