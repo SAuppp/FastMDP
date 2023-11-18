@@ -203,16 +203,17 @@ void solve_sdp(const vector<int> &selected, const vector<int> &S,
         }
     }
 
-    b = (double *)malloc((1 + 1 + 3 * N) * sizeof(double));
+    b = (double *)malloc((1 + 1 + 3 * N + 1) * sizeof(double));
     b[1] = 1.0;
     for (int i = 1; i <= N; i++) {
         b[1 + i] = 0.0;
         b[1 + N + i] = 0.0;
         b[1 + 2 * N + i] = k;
     }
+    b[1 + 3 * N + 1] = k;
 
     constraints = (struct constraintmatrix *)malloc(
-        (1 + 1 + 3 * N) * sizeof(struct constraintmatrix));
+        (1 + 1 + 3 * N + 1) * sizeof(struct constraintmatrix));
 
     constraints[1].blocks = NULL;
     blockptr = (struct sparseblock *)malloc(sizeof(struct sparseblock));
@@ -324,10 +325,31 @@ void solve_sdp(const vector<int> &selected, const vector<int> &S,
         constraints[1 + 2 * N + i].blocks = blockptr;
     }
 
-    // disable stdout
-    initsoln(N + 1, 1 + 3 * N, C, b, constraints, &X, &y, &Z);
+    constraints[1 + 3 * N + 1].blocks = NULL;
+    blockptr = (struct sparseblock *)malloc(sizeof(struct sparseblock));
+    blockptr->blocknum = 1;
+    blockptr->blocksize = N + 1;
+    blockptr->constraintnum = 1 + 3 * N + 1;
+    blockptr->next = NULL;
+    blockptr->nextbyblock = NULL;
+    blockptr->entries = (double *)malloc((1 + N) * sizeof(double));
+    blockptr->iindices = (int *)malloc((1 + N) * sizeof(int));
+    blockptr->jindices = (int *)malloc((1 + N) * sizeof(int));
 
-    ret = easy_sdp(N + 1, 1 + 3 * N, C, b, constraints, offset, &X, &y, &Z,
+    blockptr->numentries = N;
+    for (int i = 1; i <= N; i++) {
+        blockptr->iindices[i] = 1 + i;
+        blockptr->jindices[i] = 1 + i;
+        blockptr->entries[i] = 1.0;
+    }
+
+    blockptr->next = constraints[1 + 3 * N + 1].blocks;
+    constraints[1 + 3 * N + 1].blocks = blockptr;
+
+    // disable stdout
+    initsoln(N + 1, 1 + 3 * N + 1, C, b, constraints, &X, &y, &Z);
+
+    ret = easy_sdp(N + 1, 1 + 3 * N + 1, C, b, constraints, offset, &X, &y, &Z,
                    &pobj, &dobj);
 
     if (ret == 0) {
@@ -359,7 +381,7 @@ void solve_sdp(const vector<int> &selected, const vector<int> &S,
         obj = dobj;
     }
 
-    free_prob(N + 1, 1 + 3 * N, C, b, constraints, X, y, Z);
+    free_prob(N + 1, 1 + 3 * N + 1, C, b, constraints, X, y, Z);
 }
 
 vector<int> heuristic() {
