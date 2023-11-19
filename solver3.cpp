@@ -4,13 +4,19 @@ using namespace std;
 
 #define MAX_N 256
 
+struct ListNode {
+    int curr;
+    int prev;
+    int next;
+    double val;
+};
+
 int n;
 int m;
 vector<vector<double>> mat;
 
-vector<bitset<MAX_N>> bitmap;
+vector<vector<ListNode>> weight_lists;
 vector<vector<int>> v_to_id;
-vector<vector<int>> id_to_v;
 
 double start_time;
 vector<int> best;
@@ -202,22 +208,21 @@ void search(vector<int>& C, vector<int> S) {
             int v = S[j];
             S1.push_back(v);
 
-            bitmap[v][v_to_id[v][u]] = 0;
+            auto& list = weight_lists[v];
+            int curr = v_to_id[v][u];
+            list[list[curr].prev].next = list[curr].next;
+            list[list[curr].next].prev = list[curr].prev;
             if (i == 0) {
-                if (v_to_id[v][u] < top_k_pos[v]) {
-                    top_k_sum[v] -= mat[v][u];
+                if (curr < top_k_pos[v]) {
+                    top_k_sum[v] -= list[curr].val;
                 } else {
-                    int i = top_k_pos[v];
-                    top_k_sum[v] -= mat[v][id_to_v[v][i]];
-                    i--;
-                    while (i >= 0 && bitmap[v][i] == 0) i--;
-                    top_k_pos[v] = i;
+                    top_k_sum[v] -= list[top_k_pos[v]].val;
+                    top_k_pos[v] = list[top_k_pos[v]].prev;
                 }
             } else {
-                if (v_to_id[v][u] <= top_k_pos[v]) {
-                    int pos = bitmap[v]._Find_next(top_k_pos[v]);
-                    top_k_pos[v] = pos;
-                    top_k_sum[v] += mat[v][id_to_v[v][pos]] - mat[u][v];
+                if (curr <= top_k_pos[v]) {
+                    top_k_pos[v] = list[top_k_pos[v]].next;
+                    top_k_sum[v] += list[top_k_pos[v]].val - list[curr].val;
                 }
             }
 
@@ -240,7 +245,10 @@ void search(vector<int>& C, vector<int> S) {
         int u = S[j];
         for (int s = j + 1; s < S.size(); s++) {
             int v = S[s];
-            bitmap[v][v_to_id[v][u]] = 1;
+            auto& list = weight_lists[v];
+            int curr = v_to_id[v][u];
+            list[list[curr].prev].next = curr;
+            list[list[curr].next].prev = curr;
         }
     }
 
@@ -256,9 +264,25 @@ void init() {
     top_k_sum.resize(n);
     top_k_pos.resize(n);
 
-    bitmap.resize(n, bitset<MAX_N>(n));
+    weight_lists.resize(n, vector<ListNode>(n + 2));
     v_to_id.resize(n, vector<int>(n));
-    id_to_v.resize(n, vector<int>(n));
+
+    for (int u = 0; u < n; u++) {
+        auto& list = weight_lists[u];
+        list[0].prev = -1;
+        list[0].next = 1;
+        list[0].curr = 0;
+        list[0].val = -1.0;
+        for (int v = 1; v <= n; v++) {
+            list[v].prev = v - 1;
+            list[v].next = v + 1;
+            list[v].curr = v;
+        }
+        list[n + 1].prev = n;
+        list[n + 1].next = -1;
+        list[n + 1].curr = n + 1;
+        list[n + 1].val = -1.0;
+    }
 
     vector<int> order(n);
     iota(order.begin(), order.end(), 0);
@@ -266,23 +290,20 @@ void init() {
         sort(order.begin(), order.end(),
              [&](int v1, int v2) { return mat[u][v1] > mat[u][v2]; });
 
-        id_to_v[u] = order;
+        auto& list = weight_lists[u];
         for (int i = 0; i < n; i++) {
-            v_to_id[u][order[i]] = i;
-        }
-
-        for (int i = 0; i < n; i++) {
-            bitmap[u][i] = 1;
+            v_to_id[u][order[i]] = i + 1;
+            list[i + 1].val = mat[u][order[i]];
         }
     }
 
     for (int u = 0; u < n; u++) {
         double sum = 0.0;
-        for (int i = 0; i < m - 1; i++) {
-            sum += mat[u][id_to_v[u][i]];
+        for (int i = 1; i <= m - 1; i++) {
+            sum += weight_lists[u][i].val;
         }
         top_k_sum[u] = sum;
-        top_k_pos[u] = m - 2;
+        top_k_pos[u] = m - 1;
     }
 }
 
