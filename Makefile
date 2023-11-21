@@ -24,3 +24,6 @@ heuristic: heuristic.cpp
 
 sdp1: sdp1.cpp
 	g++ -O3 -fopenmp -I./include sdp1.cpp -o sdp1 -L./lib -lsdp -Wl,--no-as-needed -lmkl_intel_lp64 -lmkl_intel_thread -lmkl_core -liomp5 -lpthread -lm -ldl
+
+solver4: solver4.cpp
+	g++ -O3 -fopenmp -I./include solver4.cpp -o solver4 -L./lib -lsdp -Wl,--no-as-needed -lmkl_intel_lp64 -lmkl_intel_thread -lmkl_core -liomp5 -lpthread -lm -ldl
