@@ -16,14 +16,19 @@ lines3 = []
 with open("result/tlinear_log.txt") as f:
     lines3 = [line.rstrip() for line in f]
 
-num_instance = (int)(len(lines) / 5)
-assert(len(lines) == len(lines1))
-assert(len(lines) == len(lines2))
-assert(num_instance == len(lines3))
+lines4 = []
+with open("result/sdp1_log.txt") as f:
+    lines4 = [line.rstrip() for line in f if line[0] == '*']
 
-print("%-10s %-10s %-10s %-10s %-10s %-10s %-10s %-10s %-10s" % ("instance", "time", "#opt", "time", "#opt", "time", "#opt", "time", "#opt"))
+# num_instance = (int)(len(lines) / 5)
+# assert(len(lines) == len(lines1))
+# assert(len(lines) == len(lines2))
+# assert(num_instance == len(lines3))
+# assert(num_instance == len(lines4))
 
-for i in range(0, num_instance):
+# print("%-10s %-10s %-10s %-10s %-10s %-10s %-10s %-10s %-10s %-10s %-10s" % ("instance", "time", "#opt", "time", "#opt", "time", "#opt", "time", "#opt", "time", "#opt"))
+
+for i in range(0, 29):
     split = lines[5 * i].split(" ")
     name = split[2]
     pos1 = name.find("_n")
@@ -67,8 +72,20 @@ for i in range(0, num_instance):
     if num_solved2 == 5:
         average_time2 = "{:.3f}".format(total_time2 / num_solved2)
 
-    num_solved3 = lines3[i].split(" ")[3]
+    num_solved3 = int(lines3[i].split(" ")[3])
     average_time3 = lines3[i].split(" ")[2]
 
+    num_solved4 = 0
+    total_time4 = 0.0
+    for j in range(5 * i, 5 * i + 5):
+        if lines4[j][-1] == '1':
+            num_solved4 += 1
+            split = lines4[j].split(" ")
+            time = float(split[10])
+            total_time4 += time
+    average_time4 = "-"
+    if num_solved4 == 5:
+        average_time4 = "{:.3f}".format(total_time4 / num_solved4)
+
     name = "({}, {})".format(n, m)
-    print("%-10s %-10s %-10d %-10s %-10d %-10s %-10s %-10s %-10d" % (name, average_time2, num_solved2, average_time1, num_solved1, average_time3, num_solved3, average_time, num_solved))
+    print("%-10s && %-10s & %-10d && %-10s & %-10d && %-10s & %-10d && %-10s & %-10d && %-10s & %-10d\\\\" % (name, average_time2, num_solved2, average_time1, num_solved1, average_time3, num_solved3, average_time, num_solved, average_time4, num_solved4))
