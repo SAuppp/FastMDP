@@ -13,6 +13,12 @@ solver2: solver2.cpp
 solver3: solver3.cpp
 	g++ -O3 -o solver3 solver3.cpp
 
+FastMDP_order: FastMDP_order.cpp
+	g++ -O3 -o FastMDP_order FastMDP_order.cpp
+
+FastMDP_upper: FastMDP_upper.cpp
+	g++ -O3 -o FastMDP_upper FastMDP_upper.cpp
+
 test_bound: test_bound.cpp
 	g++ -O3 -o test_bound test_bound.cpp
 
