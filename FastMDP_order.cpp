@@ -181,25 +181,67 @@ void search(vector<int>& C, vector<int> S) {
         top_k_pos1[u] = top_k_pos[u];
     }
 
-    vector<double> sigma(n);
+    vector<double> sigma(n, -1.0);
     for (int i = 0; i < S.size(); i++) {
         int u = S[i];
         sigma[u] = vertex_weight[u] + 0.5 * top_k_sum[u];
     }
 
-    sort(S.begin(), S.end(), [&](int u, int v) { return sigma[u] > sigma[v]; });
-
-    double upper = C_weight;
-    for (int i = 0; i < k - 1; i++) {
-        int u = S[i];
-        upper += sigma[u];
+    // only sort the vertices at the root node
+    if (C.size() == 0) {
+        sort(S.begin(), S.end(),
+             [&](int u, int v) { return sigma[u] > sigma[v]; });
     }
+
+    // Note that we need to change the way to compute
+    // the top-k sum of sigma(.)
+
+    // the sigma sorted in descending order
+    vector<double> sigma_sorted(n);
+    // sigma_sorted[sigma_index[v]] = sigma[v]
+    vector<double> sigma_index(n);
+    // the position of the k-th sigma
+    int upper_pos = -1;
+    // the upper bound for the remaining vertices
+    double upper = 0.0;
+
+    vector<int> order(n);
+    iota(order.begin(), order.end(), 0);
+    sort(order.begin(), order.end(),
+         [&](int u, int v) { return sigma[u] > sigma[v]; });
+    for (int i = 0; i < n; i++) {
+        sigma_sorted[i] = sigma[order[i]];
+        sigma_index[order[i]] = i;
+    }
+
+    upper_pos = k - 1;
+    upper = C_weight;
+    for (int i = 0; i < k; i++) {
+        upper += sigma_sorted[i];
+    }
+
     int i = 0;
     for (; i < S.size() - (k - 1); i++) {
-        int u = S[i];
-        upper += sigma[S[i + k - 1]];
+        if (i > 0) {
+            // remove the previous vertex
+            // update upper
+            int u = S[i - 1];
+            sigma_sorted[sigma_index[u]] = -1.0;
+            if (sigma_index[u] <= upper_pos) {
+                upper -= sigma[u];
+                int i = upper_pos + 1;
+                // note that there are at least k
+                // non-negative entries
+                // sort i will be no more than n - 1
+                while (sigma_sorted[i] < 0.0) i++;
+                upper += sigma_sorted[i];
+                upper_pos = i;
+            }
+        }
+
         if (upper <= lb) break;
 
+        int u = S[i];
         C.push_back(u);
         C_weight += vertex_weight[u];
 
@@ -237,8 +279,6 @@ void search(vector<int>& C, vector<int> S) {
             int v = S[j];
             vertex_weight[v] -= mat[u][v];
         }
-
-        upper -= sigma[S[i]];
     }
 
     for (int j = i - 1; j >= 0; j--) {
