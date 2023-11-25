@@ -190,15 +190,16 @@ void search(vector<int>& C, vector<int> S) {
     sort(S.begin(), S.end(), [&](int u, int v) { return sigma[u] > sigma[v]; });
 
     double upper = C_weight;
-    for (int i = 0; i < k - 1; i++) {
+    for (int i = 0; i < k; i++) {
         int u = S[i];
         upper += sigma[u];
     }
+
+    if (upper <= lb) return;
+
     int i = 0;
     for (; i < S.size() - (k - 1); i++) {
         int u = S[i];
-        upper += sigma[S[i + k - 1]];
-        if (upper <= lb) break;
 
         C.push_back(u);
         C_weight += vertex_weight[u];
@@ -237,8 +238,6 @@ void search(vector<int>& C, vector<int> S) {
             int v = S[j];
             vertex_weight[v] -= mat[u][v];
         }
-
-        upper -= sigma[S[i]];
     }
 
     for (int j = i - 1; j >= 0; j--) {
