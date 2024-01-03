@@ -15,15 +15,15 @@ then
     echo >> $log_file
 fi
 date +"%Y-%m-%d %H:%M:%S" >> $log_file
-for instance in `(ls -1v dataset/GKD-a)`
-do
-    ./sdp1 dataset/GKD-a/$instance 2>> $log_file
-done
+# for instance in `(ls -1v dataset/GKD-a)`
+# do
+#     ./sdp1 dataset/GKD-a/$instance 2>> $log_file
+# done
 
-for instance in `(ls -1v dataset/GKD-b)`
-do
-    ./sdp1 dataset/GKD-b/$instance 2>> $log_file
-done
+# for instance in `(ls -1v dataset/GKD-b)`
+# do
+#     ./sdp1 dataset/GKD-b/$instance 2>> $log_file
+# done
 
 for instance in `(ls -1v dataset/SOM-a)`
 do
