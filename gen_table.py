@@ -28,7 +28,7 @@ with open("result/sdp1_log.txt") as f:
 
 # print("%-10s %-10s %-10s %-10s %-10s %-10s %-10s %-10s %-10s %-10s %-10s" % ("instance", "time", "#opt", "time", "#opt", "time", "#opt", "time", "#opt", "time", "#opt"))
 
-for i in range(0, 29):
+for i in range(0, 35):
     split = lines[5 * i].split(" ")
     name = split[2]
     pos1 = name.find("_n")
