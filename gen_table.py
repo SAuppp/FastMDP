@@ -88,4 +88,4 @@ for i in range(0, 35):
         average_time4 = "{:.3f}".format(total_time4 / num_solved4)
 
     name = "({}, {})".format(n, m)
-    print("%-10s && %-10s & %-10d && %-10s & %-10d && %-10s & %-10d && %-10s & %-10d && %-10s & %-10d\\\\" % (name, average_time2, num_solved2, average_time1, num_solved1, average_time3, num_solved3, average_time, num_solved, average_time4, num_solved4))
+    print("%-10s && %-10s & %-10d && %-10s & %-10d && %-10s & %-10d && %-10s & %-10d && %-10s & %-10d\\\\" % (name, average_time2, num_solved2, average_time1, num_solved1, average_time3, num_solved3, average_time4, num_solved4, average_time, num_solved))
