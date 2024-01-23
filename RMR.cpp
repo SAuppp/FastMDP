@@ -145,10 +145,6 @@ struct search_node_t {
     vector<int> S;
 };
 
-// 必须选择 C 中的点
-// 再从 S 中选择 k = m - |C| 个
-// 将解保存到 sol 中
-// 将求得的上界保存到 obj 中
 void solve_sdp(const vector<int> &selected, const vector<int> &S,
                vector<double> &sol, double &obj) {
     struct blockmatrix C;
@@ -194,26 +190,26 @@ void solve_sdp(const vector<int> &selected, const vector<int> &S,
     }
     for (int i = 0; i < N; i++) {
         int u = S[i];
-        C.blocks[1].data.mat[ijtok(i + 2, i + 2, N + 1)] = vertex_weight[u];
+        C.blocks[1].data.mat[ijtok(i + 2, i + 2, N + 1)] = vertex_weight[u] / k;
         for (int j = i + 1; j < N; j++) {
             int v = S[j];
-            double val = 0.5 * mat[u][v];
+            double val =
+                0.5 * (mat[u][v] + (vertex_weight[u] + vertex_weight[v]) / k);
             C.blocks[1].data.mat[ijtok(i + 2, j + 2, N + 1)] = val;
             C.blocks[1].data.mat[ijtok(j + 2, i + 2, N + 1)] = val;
         }
     }
 
-    b = (double *)malloc((1 + 1 + N + 1) * sizeof(double));
+    b = (double *)malloc((1 + 1 + 3 * N) * sizeof(double));
     b[1] = 1.0;
     for (int i = 1; i <= N; i++) {
         b[1 + i] = 0.0;
-        // b[1 + N + i] = 0.0;
-        // b[1 + 2 * N + i] = k;
+        b[1 + N + i] = 0.0;
+        b[1 + 2 * N + i] = k;
     }
-    b[1 + N + 1] = k * k;
 
     constraints = (struct constraintmatrix *)malloc(
-        (1 + 1 + N + 1) * sizeof(struct constraintmatrix));
+        (1 + 1 + 3 * N) * sizeof(struct constraintmatrix));
 
     constraints[1].blocks = NULL;
     blockptr = (struct sparseblock *)malloc(sizeof(struct sparseblock));
@@ -258,125 +254,77 @@ void solve_sdp(const vector<int> &selected, const vector<int> &S,
         constraints[1 + i].blocks = blockptr;
     }
 
-    // for (int i = 1; i <= N; i++) {
-    //     constraints[1 + N + i].blocks = NULL;
-    //     blockptr = (struct sparseblock *)malloc(sizeof(struct sparseblock));
-    //     blockptr->blocknum = 1;
-    //     blockptr->blocksize = N + 1;
-    //     blockptr->constraintnum = 1 + N + i;
-    //     blockptr->next = NULL;
-    //     blockptr->nextbyblock = NULL;
-    //     blockptr->entries = (double *)malloc((1 + N) * sizeof(double));
-    //     blockptr->iindices = (int *)malloc((1 + N) * sizeof(int));
-    //     blockptr->jindices = (int *)malloc((1 + N) * sizeof(int));
-
-    //     blockptr->numentries = N;
-
-    //     for (int j = 1; j <= N; j++) {
-    //         blockptr->iindices[j] = 1 + min(i, j);
-    //         blockptr->jindices[j] = 1 + max(i, j);
-    //         if (i == j) {
-    //             blockptr->entries[j] = 1.0 - k;
-    //         } else {
-    //             blockptr->entries[j] = 0.5;
-    //         }
-    //     }
-
-    //     blockptr->next = constraints[1 + N + i].blocks;
-    //     constraints[1 + N + i].blocks = blockptr;
-    // }
-
-    // for (int i = 1; i <= N; i++) {
-    //     constraints[1 + 2 * N + i].blocks = NULL;
-    //     blockptr = (struct sparseblock *)malloc(sizeof(struct sparseblock));
-    //     blockptr->blocknum = 1;
-    //     blockptr->blocksize = N + 1;
-    //     blockptr->constraintnum = 1 + 2 * N + i;
-    //     blockptr->next = NULL;
-    //     blockptr->nextbyblock = NULL;
-    //     blockptr->entries = (double *)malloc((1 + 2 * N - 1) *
-    //     sizeof(double)); blockptr->iindices = (int *)malloc((1 + 2 * N - 1) *
-    //     sizeof(int)); blockptr->jindices = (int *)malloc((1 + 2 * N - 1) *
-    //     sizeof(int));
-
-    //     int count = 0;
-    //     blockptr->numentries = 2 * N - 1;
-    //     blockptr->iindices[1 + count] = 1 + i;
-    //     blockptr->jindices[1 + count] = 1 + i;
-    //     blockptr->entries[1 + count] = k;
-    //     count++;
-
-    //     for (int j = 1; j <= N; j++) {
-    //         if (j == i) continue;
-    //         blockptr->iindices[1 + count] = 1 + j;
-    //         blockptr->jindices[1 + count] = 1 + j;
-    //         blockptr->entries[1 + count] = 1.0;
-    //         count++;
-    //     }
-
-    //     for (int j = 1; j <= N; j++) {
-    //         if (j == i) continue;
-    //         blockptr->iindices[1 + count] = 1 + min(i, j);
-    //         blockptr->jindices[1 + count] = 1 + max(i, j);
-    //         blockptr->entries[1 + count] = -0.5;
-    //         count++;
-    //     }
-
-    //     blockptr->next = constraints[1 + 2 * N + i].blocks;
-    //     constraints[1 + 2 * N + i].blocks = blockptr;
-    // }
-
-    // constraints[1 + N + 1].blocks = NULL;
-    // blockptr = (struct sparseblock *)malloc(sizeof(struct sparseblock));
-    // blockptr->blocknum = 1;
-    // blockptr->blocksize = N + 1;
-    // blockptr->constraintnum = 1 + N + 1;
-    // blockptr->next = NULL;
-    // blockptr->nextbyblock = NULL;
-    // blockptr->entries = (double *)malloc((1 + N) * sizeof(double));
-    // blockptr->iindices = (int *)malloc((1 + N) * sizeof(int));
-    // blockptr->jindices = (int *)malloc((1 + N) * sizeof(int));
-
-    // blockptr->numentries = N;
-    // for (int i = 1; i <= N; i++) {
-    //     blockptr->iindices[i] = 1 + i;
-    //     blockptr->jindices[i] = 1 + i;
-    //     blockptr->entries[i] = 1.0;
-    // }
-
-    // blockptr->next = constraints[1 + N + 1].blocks;
-    // constraints[1 + N + 1].blocks = blockptr;
-
-    constraints[1 + N + 1].blocks = NULL;
-    blockptr = (struct sparseblock *)malloc(sizeof(struct sparseblock));
-    blockptr->blocknum = 1;
-    blockptr->blocksize = N + 1;
-    blockptr->constraintnum = 1 + N + 1;
-    blockptr->next = NULL;
-    blockptr->nextbyblock = NULL;
-    blockptr->entries = (double *)malloc((1 + N * (N + 1) / 2) * sizeof(double));
-    blockptr->iindices = (int *)malloc((1 + N * (N + 1) / 2) * sizeof(int));
-    blockptr->jindices = (int *)malloc((1 + N * (N + 1) / 2) * sizeof(int));
-
-    blockptr->numentries = N * (N + 1) / 2;
-    int count = 0;
     for (int i = 1; i <= N; i++) {
-        for (int j = i; j <= N; j++) {
-            count++;
-            blockptr->iindices[count] = 1 + i;
-            blockptr->jindices[count] = 1 + j;
-            blockptr->entries[count] = 1.0;
-        }
-    }
-    assert(count == N * (N + 1) / 2);
+        constraints[1 + N + i].blocks = NULL;
+        blockptr = (struct sparseblock *)malloc(sizeof(struct sparseblock));
+        blockptr->blocknum = 1;
+        blockptr->blocksize = N + 1;
+        blockptr->constraintnum = 1 + N + i;
+        blockptr->next = NULL;
+        blockptr->nextbyblock = NULL;
+        blockptr->entries = (double *)malloc((1 + N) * sizeof(double));
+        blockptr->iindices = (int *)malloc((1 + N) * sizeof(int));
+        blockptr->jindices = (int *)malloc((1 + N) * sizeof(int));
 
-    blockptr->next = constraints[1 + N + 1].blocks;
-    constraints[1 + N + 1].blocks = blockptr;
+        blockptr->numentries = N;
+
+        for (int j = 1; j <= N; j++) {
+            blockptr->iindices[j] = 1 + min(i, j);
+            blockptr->jindices[j] = 1 + max(i, j);
+            if (i == j) {
+                blockptr->entries[j] = 1.0 - k;
+            } else {
+                blockptr->entries[j] = 0.5;
+            }
+        }
+
+        blockptr->next = constraints[1 + N + i].blocks;
+        constraints[1 + N + i].blocks = blockptr;
+    }
+
+    for (int i = 1; i <= N; i++) {
+        constraints[1 + 2 * N + i].blocks = NULL;
+        blockptr = (struct sparseblock *)malloc(sizeof(struct sparseblock));
+        blockptr->blocknum = 1;
+        blockptr->blocksize = N + 1;
+        blockptr->constraintnum = 1 + 2 * N + i;
+        blockptr->next = NULL;
+        blockptr->nextbyblock = NULL;
+        blockptr->entries = (double *)malloc((1 + 2 * N - 1) * sizeof(double));
+        blockptr->iindices = (int *)malloc((1 + 2 * N - 1) * sizeof(int));
+        blockptr->jindices = (int *)malloc((1 + 2 * N - 1) * sizeof(int));
+
+        int count = 0;
+        blockptr->numentries = 2 * N - 1;
+        blockptr->iindices[1 + count] = 1 + i;
+        blockptr->jindices[1 + count] = 1 + i;
+        blockptr->entries[1 + count] = k;
+        count++;
+
+        for (int j = 1; j <= N; j++) {
+            if (j == i) continue;
+            blockptr->iindices[1 + count] = 1 + j;
+            blockptr->jindices[1 + count] = 1 + j;
+            blockptr->entries[1 + count] = 1.0;
+            count++;
+        }
+
+        for (int j = 1; j <= N; j++) {
+            if (j == i) continue;
+            blockptr->iindices[1 + count] = 1 + min(i, j);
+            blockptr->jindices[1 + count] = 1 + max(i, j);
+            blockptr->entries[1 + count] = -0.5;
+            count++;
+        }
+
+        blockptr->next = constraints[1 + 2 * N + i].blocks;
+        constraints[1 + 2 * N + i].blocks = blockptr;
+    }
 
     // disable stdout
-    initsoln(N + 1, 1 + N + 1, C, b, constraints, &X, &y, &Z);
+    initsoln(N + 1, 1 + 3 * N, C, b, constraints, &X, &y, &Z);
 
-    ret = easy_sdp(N + 1, 1 + N + 1, C, b, constraints, offset, &X, &y, &Z,
+    ret = easy_sdp(N + 1, 1 + 3 * N, C, b, constraints, offset, &X, &y, &Z,
                    &pobj, &dobj);
 
     if (ret == 0) {
@@ -393,7 +341,7 @@ void solve_sdp(const vector<int> &selected, const vector<int> &S,
         // obj and dual obj are close to each other and the dual obj is a valid
         // upper bound so we return the dual obj printf("SDP failed.\n");
         // printf("dump the model\n");
-        // write_prob("prob.tmp.txt", N + 1, 1 + N, C, b, constraints);
+        // write_prob("prob.tmp.txt", N + 1, 1 + 3 * N, C, b, constraints);
         // assert(false);
         // printf("Return code %d, use dual obj: %.3f\n", ret, dobj);
         sol.resize(N);
@@ -408,38 +356,10 @@ void solve_sdp(const vector<int> &selected, const vector<int> &S,
         obj = dobj;
     }
 
-    free_prob(N + 1, 1 + N + 1, C, b, constraints, X, y, Z);
+    free_prob(N + 1, 1 + 3 * N, C, b, constraints, X, y, Z);
 }
 
 vector<int> heuristic() {
-    vector<int> C(n);
-    iota(C.begin(), C.end(), 0);
-
-    while (C.size() > m) {
-        int u_selected = -1;
-        double min_dis_sum = DBL_MAX;
-
-        for (int u : C) {
-            double dis_sum = 0.0;
-            for (int v : C) {
-                if (u == v) continue;
-                dis_sum += mat[u][v];
-            }
-            if (dis_sum < min_dis_sum) {
-                min_dis_sum = dis_sum;
-                u_selected = u;
-            }
-        }
-
-        assert(u_selected != -1);
-        int u = u_selected;
-        C.erase(find(C.begin(), C.end(), u));
-    }
-
-    return C;
-}
-
-vector<int> heuristic1() {
     // eXploring Tabu Search (XTS) from
     // Aringhieri, Roberto, Bruglieri Maurizio, and Cordone Roberto. "Optimal
     // results and tight bounds for the maximum diversity problem." Foundations
@@ -592,8 +512,7 @@ void search() {
 
         if (node_explored > 1) {
             gap = 100.0 * (node.obj - lb) / lb;
-            fprintf(stderr,
-                    "time: %.3f, node: %lu, lb: %.3f, ub: %.3f, gap: %.2f%%\n",
+            fprintf(stderr, "time: %.3f, node: %lu, lb: %.3f, ub: %.3f, gap: %.2f%%\n",
                     duration(), node_explored, lb, node.obj, gap);
             fflush(stderr);
         }
@@ -677,7 +596,6 @@ void search() {
     }
 }
 
-// 读取一个问题，计算其上界
 int main(int argc, char **argv) {
     freopen("/dev/null", "w", stdout);
 
@@ -719,11 +637,7 @@ int main(int argc, char **argv) {
     fprintf(stderr, "node explored: %lu\n", node_explored);
     fprintf(stderr, "total node: %lu\n", node_count);
 
-    fprintf(stderr,
-            "* instance %s lb %f ub %f gap(%%) %.2f time %.3f node %lu optimal "
-            "%d\n",
-            instance.c_str(), lb, ub, gap, heuristic_time + wall_time,
-            node_explored, is_proven_optimal);
+    fprintf(stderr, "* instance %s lb %f ub %f gap(%%) %.2f time %.3f node %lu optimal %d\n", instance.c_str(), lb, ub, gap, heuristic_time + wall_time, node_explored, is_proven_optimal);
 
     validate(best, lb);
 
