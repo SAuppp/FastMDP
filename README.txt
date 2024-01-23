@@ -9,11 +9,11 @@ This directory includes:
 6. RMR.cpp: our implementation of the RMR algorithm -- Aringhieri, Roberto, Bruglieri Maurizio, and Cordone Roberto. "Optimal results and tight bounds for the maximum diversity problem." Foundations of Computing and Decision Science 34 (2009): 73-85.
 7. lib/libsdp.a: the static library of CSDP6.2.0 -- https://github.com/coin-or/Csdp/releases/tag/releases%2F6.2.0
 8. include: header files of CSDP6.2.0
-9. dataset: Due to the size limitation of the supplementary material, we only include part of the dataset. The full dataset is the standard benchmark MDPLIB, which is public and can be downloaded at https://www.uv.es/rmarti/paper/mdp.html
+9. dataset: Due to the size limitation of the supplementary material, we only include the GKD-a, GKD-b, and SOM-a instances. The full dataset is the standard benchmark MDPLIB, which is public and can be downloaded at https://www.uv.es/rmarti/paper/mdp.html
 10. Makefile
 
-To compile FastMDP, FastMDP_order, FastMDP_upper, and BBmax, type
-> make $algorithm$
+To compile FastMDP, FastMDP_order, FastMDP_upper, and BBmax, simply type
+> make $algorithm
 
 For example, try
 > make FastMDP
@@ -25,12 +25,14 @@ To compile FastSDR and RMR, first install Intel MKL
 Please visit https://installati.one/install-intel-mkl-full-ubuntu-22-04/ for instructions on installing Intel MKL.
 
 Aftering installing Intel MKL, type
-> make $algorithm$
-For example, try
+> make $algorithm
+to compile the corresponding algorithm, for example, try
 > make FastSDR
 
 All the algorithms take the same arguments as follows:
-> ./$algorithm$ <instance> [timelimit (seconds)]
+> ./$algorithm <instance> [timelimit (seconds)]
 
 For example, try:
 > ./FastMDP dataset/GKD-b/GKD-b_21_n100_m10.txt
+
+Note that the CSDP solver will automatically use all CPUs available. We found that CSDP is faster in single-threading mode than in multi-threading mode, which is possibly due to the cost of synchronization. We recommend to test the algorithms FastSDR and RMR in a Docker container so that we can limit the programs to use only one CPU.
