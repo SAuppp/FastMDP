@@ -35,4 +35,4 @@ All the algorithms take the same arguments as follows:
 For example, try:
 > ./FastMDP dataset/GKD-b/GKD-b_21_n100_m10.txt
 
-Note that the CSDP solver will automatically use all CPUs available. We found that CSDP is faster in single-threading mode than in multi-threading mode, which is possibly due to the cost of synchronization. We recommend to test the algorithms FastSDR and RMR in a Docker container so that we can limit the programs to use only one CPU.
+Note that the CSDP solver will automatically use all CPUs available. We found that CSDP is faster in single-threading mode than in multi-threading mode, which is possibly due to the cost of synchronization. We recommend testing the algorithms FastSDR and RMR in a Docker container so that we can limit the programs to use only one CPU.
