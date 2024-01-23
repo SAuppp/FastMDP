@@ -154,7 +154,6 @@ void search(vector<int>& C, vector<int> S) {
 
     node_explored++;
 
-    // k 为还需要加入的点的个数
     int k = m - C.size();
 
     if (k == 0) {
@@ -170,10 +169,9 @@ void search(vector<int>& C, vector<int> S) {
         return;
     }
 
-    // 对应的子问题下不存在可行解
     if (k > S.size()) return;
 
-    // 一开始记录 S 中每个点的 top-k 信息，用于最后恢复
+    // store the information for recovery
     vector<double> top_k_sum1(n);
     vector<int> top_k_pos1(n);
     for (int u : S) {
