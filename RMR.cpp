@@ -1,3 +1,7 @@
+// Aringhieri, Roberto, Bruglieri Maurizio, and Cordone Roberto. "Optimal
+// results and tight bounds for the maximum diversity problem." Foundations of
+// Computing and Decision Science 34 (2009): 73-85.
+
 #include <bits/stdc++.h>
 #include <sys/time.h>
 using namespace std;
@@ -512,7 +516,8 @@ void search() {
 
         if (node_explored > 1) {
             gap = 100.0 * (node.obj - lb) / lb;
-            fprintf(stderr, "time: %.3f, node: %lu, lb: %.3f, ub: %.3f, gap: %.2f%%\n",
+            fprintf(stderr,
+                    "time: %.3f, node: %lu, lb: %.3f, ub: %.3f, gap: %.2f%%\n",
                     duration(), node_explored, lb, node.obj, gap);
             fflush(stderr);
         }
@@ -597,7 +602,7 @@ void search() {
 }
 
 int main(int argc, char **argv) {
-    freopen("/dev/null", "w", stdout);
+    auto ret = freopen("/dev/null", "w", stdout);
 
     string path;
     if (argc == 2) {

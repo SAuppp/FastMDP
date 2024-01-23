@@ -1,4 +1,4 @@
-// MARTÍ, RAFAEL, MICAEL GALLEGO, and ABRAHAM DUARTE. "An exact method for the
+// Marti, Rafael, Micael Gallego, and Abraham Duarte. "An exact method for the
 // maximum diversity problem." European Journal of Operational Research 200.1
 // (2010): 36-44.
 

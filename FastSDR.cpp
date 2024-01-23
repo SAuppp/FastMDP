@@ -466,7 +466,7 @@ void search() {
 }
 
 int main(int argc, char **argv) {
-    freopen("/dev/null", "w", stdout);
+    auto ret = freopen("/dev/null", "w", stdout);
 
     string path;
     if (argc == 2) {
