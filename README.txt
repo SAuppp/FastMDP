@@ -1,12 +1,14 @@
 Fast Exact Algorithms for the Maximum Diversity Problem
 
 This directory includes:
-1. FastMDP.cpp: our algorithm FastMDP
-2. FastSDR.cpp our algorithm FastSDR
-3. BBmax.cpp: our implementation of the BBmax algorithm -- Marti, Rafael, Micael Gallego, and Abraham Duarte. "An exact method for the maximum diversity problem." European Journal of Operational Research 200.1 (2010): 36-44.
-4. RMR.cpp: our implementation of the RMR algorithm -- Aringhieri, Roberto, Bruglieri Maurizio, and Cordone Roberto. "Optimal results and tight bounds for the maximum diversity problem." Foundations of Computing and Decision Science 34 (2009): 73-85.
-5. lib/libsdp.a: the static library of CSDP6.2.0 -- https://github.com/coin-or/Csdp/releases/tag/releases%2F6.2.0
-6. dataset: Due to the size limitation of the supplementary material, we only include part of the dataset. The full dataset is the standard benchmark MDPLIB, which is public and can be downloaded at https://www.uv.es/rmarti/paper/mdp.html
+1. FastSDR.cpp our algorithm FastSDR
+2. FastMDP.cpp: our algorithm FastMDP
+3. FastMDP_order.cpp: FastMDP without the dynamic ordering strategy
+4. FastMDP_upper.cpp FastMDP without the two-layer upper bounding strategy
+5. BBmax.cpp: our implementation of the BBmax algorithm -- Marti, Rafael, Micael Gallego, and Abraham Duarte. "An exact method for the maximum diversity problem." European Journal of Operational Research 200.1 (2010): 36-44.
+6. RMR.cpp: our implementation of the RMR algorithm -- Aringhieri, Roberto, Bruglieri Maurizio, and Cordone Roberto. "Optimal results and tight bounds for the maximum diversity problem." Foundations of Computing and Decision Science 34 (2009): 73-85.
+7. lib/libsdp.a: the static library of CSDP6.2.0 -- https://github.com/coin-or/Csdp/releases/tag/releases%2F6.2.0
+8. dataset: Due to the size limitation of the supplementary material, we only include part of the dataset. The full dataset is the standard benchmark MDPLIB, which is public and can be downloaded at https://www.uv.es/rmarti/paper/mdp.html
 
 
 To compile FastMDP, simply type
