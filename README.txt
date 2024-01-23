@@ -19,7 +19,10 @@ For example, try
 > make FastMDP
 
 To compile FastSDR and RMR, first install Intel MKL
->
+> sudo apt update
+> sudo apt -y install intel-mkl-full
+
+Please visit https://installati.one/install-intel-mkl-full-ubuntu-22-04/ for instructions on installing Intel MKL.
 
 Aftering installing Intel MKL, type
 > make $algorithm$
