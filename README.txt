@@ -11,7 +11,6 @@ This directory includes:
 8. include: header files of CSDP6.2.0
 9. dataset: Due to the size limitation of the supplementary material, we only include part of the dataset. The full dataset is the standard benchmark MDPLIB, which is public and can be downloaded at https://www.uv.es/rmarti/paper/mdp.html
 
-
 To compile FastMDP, FastMDP_order, FastMDP_upper, and BBmax, type
 > make $algorithm$
 
