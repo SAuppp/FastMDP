@@ -14,6 +14,7 @@ sdp[0-9]
 heuristic
 FastMDP_order
 FastMDP_upper
+FastMDP_fast
 FastMDP
 tlinear
 FastSDR

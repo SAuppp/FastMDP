@@ -13,6 +13,10 @@ lines2 = []
 with open("result/FastMDP_upper_log.txt") as f:
     lines2 = [line.rstrip() for line in f if line[0] == '*']
 
+lines3 = []
+with open("result/FastMDP_fast_log.txt") as f:
+    lines3 = [line.rstrip() for line in f if line[0] == '*']
+
 for i in range(0, 10):
     split = lines[5 * i].split(" ")
     name = split[2]
@@ -57,6 +61,17 @@ for i in range(0, 10):
     if num_solved2 == 5:
         average_time2 = "{:.3f}".format(total_time2 / num_solved2)
 
+    num_solved3 = 0
+    total_time3 = 0.0
+    for j in range(5 * i, 5 * i + 5):
+        if lines3[j][-1] == '1':
+            num_solved3 += 1
+            split = lines3[j].split(" ")
+            time = float(split[6])
+            total_time3 += time
+    average_time3 = "-"
+    if num_solved3 == 5:
+        average_time3 = "{:.3f}".format(total_time3 / num_solved3)
 
     name = "({}, {})".format(n, m)
-    print("%-10s && %-10s & %-10d && %-10s & %-10d && %-10s & %-10d\\\\" % (name,  average_time1, num_solved1, average_time2, num_solved2, average_time, num_solved))
+    print("%-10s && %-10s & %-10d && %-10s & %-10d && %-10s & %-10d && %-10s & %-10d\\\\" % (name,  average_time1, num_solved1, average_time2, num_solved2, average_time3, num_solved3, average_time, num_solved))

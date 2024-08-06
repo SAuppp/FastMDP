@@ -15,3 +15,6 @@ FastMDP_order: FastMDP_order.cpp
 
 FastMDP_upper: FastMDP_upper.cpp
 	g++ -O3 -o FastMDP_upper FastMDP_upper.cpp
+
+FastMDP_fast: FastMDP_fast.cpp
+	g++ -O3 -o FastMDP_fast FastMDP_fast.cpp
