@@ -5,12 +5,13 @@ This directory includes:
 2. FastMDP.cpp: our algorithm FastMDP
 3. FastMDP_order.cpp: FastMDP without the dynamic ordering strategy
 4. FastMDP_upper.cpp FastMDP without the two-layer upper bounding strategy
-5. BBmax.cpp: our implementation of the BBmax algorithm -- Marti, Rafael, Micael Gallego, and Abraham Duarte. "An exact method for the maximum diversity problem." European Journal of Operational Research 200.1 (2010): 36-44.
-6. RMR.cpp: our implementation of the RMR algorithm -- Aringhieri, Roberto, Bruglieri Maurizio, and Cordone Roberto. "Optimal results and tight bounds for the maximum diversity problem." Foundations of Computing and Decision Science 34 (2009): 73-85.
-7. lib/libsdp.a: the static library of CSDP6.2.0 -- https://github.com/coin-or/Csdp/releases/tag/releases%2F6.2.0
-8. include: header files of CSDP6.2.0
-9. dataset: Due to the size limitation of the supplementary material, we only include the GKD-a, GKD-b, and SOM-a instances. The full dataset is the standard benchmark MDPLIB, which is public and can be downloaded at https://www.uv.es/rmarti/paper/mdp.html
-10. Makefile
+5. FastMDP_fast.cpp FastMDP without the fast bound computing strategy
+6. BBmax.cpp: our implementation of the BBmax algorithm -- Marti, Rafael, Micael Gallego, and Abraham Duarte. "An exact method for the maximum diversity problem." European Journal of Operational Research 200.1 (2010): 36-44.
+7. RMR.cpp: our implementation of the RMR algorithm -- Aringhieri, Roberto, Bruglieri Maurizio, and Cordone Roberto. "Optimal results and tight bounds for the maximum diversity problem." Foundations of Computing and Decision Science 34 (2009): 73-85.
+8. lib/libsdp.a: the static library of CSDP6.2.0 -- https://github.com/coin-or/Csdp/releases/tag/releases%2F6.2.0
+9. include: header files of CSDP6.2.0
+10. dataset: Due to the size limitation of the supplementary material, we only include the GKD-a, GKD-b, and SOM-a instances. The full dataset is the standard benchmark MDPLIB, which is public and can be downloaded at https://www.uv.es/rmarti/paper/mdp.html
+11. Makefile
 
 To compile FastMDP, FastMDP_order, FastMDP_upper, and BBmax, simply type
 > make $algorithm
