@@ -23,6 +23,8 @@ vector<int> best;
 double lb;
 uint64_t node_explored = 0;
 
+double ub = -1.0;
+
 double tol = 1e-5;
 
 // the weight of current partial clique
@@ -147,11 +149,6 @@ vector<int> heuristic() {
 }
 
 void search(vector<int>& C, vector<int> S) {
-    if (time() > timelimit) {
-        is_proven_optimal = 0;
-        return;
-    }
-
     node_explored++;
 
     int k = m - C.size();
@@ -171,14 +168,6 @@ void search(vector<int>& C, vector<int> S) {
 
     if (k > S.size()) return;
 
-    // store the information for recovery
-    vector<double> top_k_sum1(n);
-    vector<int> top_k_pos1(n);
-    for (int u : S) {
-        top_k_sum1[u] = top_k_sum[u];
-        top_k_pos1[u] = top_k_pos[u];
-    }
-
     vector<double> sigma(n);
     for (int i = 0; i < S.size(); i++) {
         int u = S[i];
@@ -192,6 +181,21 @@ void search(vector<int>& C, vector<int> S) {
         int u = S[i];
         upper += sigma[u];
     }
+
+    if (time() > timelimit) {
+        is_proven_optimal = 0;
+        ub = max(ub, upper + sigma[S[k - 1]]);
+        return;
+    }
+
+    // store the information for recovery
+    vector<double> top_k_sum1(n);
+    vector<int> top_k_pos1(n);
+    for (int u : S) {
+        top_k_sum1[u] = top_k_sum[u];
+        top_k_pos1[u] = top_k_pos[u];
+    }
+
     int i = 0;
     for (; i < S.size() - (k - 1); i++) {
         int u = S[i];
@@ -346,9 +350,18 @@ int main(int argc, char** argv) {
     start_search();
     double search_time = get_wall_time() - start_time;
 
-    printf("* instance %s opt %f time %.3f node %lu optimal %d\n",
+    if (is_proven_optimal) {
+        ub = lb;
+    }
+
+    double gap = 0.0;
+    if (lb != 0.0) {
+        gap = 100.0 * (ub - lb) / lb;
+    }
+
+    printf("* instance %s opt %f time %.3f node %lu optimal %d lb: %f, ub: %f, gap: %f\n",
            instance.c_str(), lb, heuristic_time + search_time, node_explored,
-           is_proven_optimal);
+           is_proven_optimal, lb, ub, gap);
 
     validate(best, lb);
 
