@@ -359,9 +359,9 @@ int main(int argc, char** argv) {
         gap = 100.0 * (ub - lb) / lb;
     }
 
-    printf("* instance %s opt %f time %.3f node %lu optimal %d lb: %f, ub: %f, gap: %f\n",
+    printf("* instance %s opt %f time %.3f node %lu optimal %d\n",
            instance.c_str(), lb, heuristic_time + search_time, node_explored,
-           is_proven_optimal, lb, ub, gap);
+           is_proven_optimal);
 
     validate(best, lb);
 

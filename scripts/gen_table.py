@@ -1,11 +1,11 @@
-# 读取 bbmax sdp 和 solver 的实验结果，生成表格
+# 读取 BBmax sdp 和 solver 的实验结果，生成表格
 
 lines = []
 with open("result/solver_log.txt") as f:
     lines = [line.rstrip() for line in f if line[0] == '*']
 
 lines1 = []
-with open("result/bbmax_log.txt") as f:
+with open("result/BBmax_log.txt") as f:
     lines1 = [line.rstrip() for line in f if line[0] == '*']
 
 lines2 = []

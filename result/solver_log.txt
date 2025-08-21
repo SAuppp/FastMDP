@@ -1107,3 +1107,289 @@ time limit: 3600 seconds
 lb: 5396.000000
 heuristic time: 0.003
 * instance SOM-a_50_n150_m45 opt 5396.000000 time 3600.007 node 1023518477 optimal 0
+
+2025-08-29 18:31:14
+instance: GKD-b_1_n25_m2
+time limit: 3600 seconds
+lb: 120.036140
+heuristic time: 0.000
+* instance GKD-b_1_n25_m2 opt 120.036140 time 0.000 node 1 optimal 1
+instance: GKD-b_2_n25_m2
+time limit: 3600 seconds
+lb: 243.836930
+heuristic time: 0.000
+time: 0.000, node: 3, lb: 249.870
+* instance GKD-b_2_n25_m2 opt 249.869540 time 0.000 node 3 optimal 1
+instance: GKD-b_3_n25_m2
+time limit: 3600 seconds
+lb: 132.674950
+heuristic time: 0.000
+* instance GKD-b_3_n25_m2 opt 132.674950 time 0.000 node 1 optimal 1
+instance: GKD-b_4_n25_m2
+time limit: 3600 seconds
+lb: 213.145250
+heuristic time: 0.000
+* instance GKD-b_4_n25_m2 opt 213.145250 time 0.000 node 1 optimal 1
+instance: GKD-b_5_n25_m2
+time limit: 3600 seconds
+lb: 257.268710
+heuristic time: 0.000
+* instance GKD-b_5_n25_m2 opt 257.268710 time 0.000 node 1 optimal 1
+instance: GKD-b_6_n25_m7
+time limit: 3600 seconds
+lb: 4152.014910
+heuristic time: 0.000
+time: 0.000, node: 8, lb: 4170.764
+* instance GKD-b_6_n25_m7 opt 4170.763570 time 0.000 node 62 optimal 1
+instance: GKD-b_7_n25_m7
+time limit: 3600 seconds
+lb: 4293.106780
+heuristic time: 0.000
+* instance GKD-b_7_n25_m7 opt 4293.106780 time 0.000 node 50 optimal 1
+instance: GKD-b_8_n25_m7
+time limit: 3600 seconds
+lb: 3850.095820
+heuristic time: 0.000
+time: 0.000, node: 11, lb: 3850.096
+time: 0.000, node: 30, lb: 3853.208
+time: 0.000, node: 32, lb: 3856.174
+* instance GKD-b_8_n25_m7 opt 3856.174500 time 0.000 node 135 optimal 1
+instance: GKD-b_9_n25_m7
+time limit: 3600 seconds
+lb: 1801.924610
+heuristic time: 0.000
+* instance GKD-b_9_n25_m7 opt 1801.924610 time 0.000 node 58 optimal 1
+instance: GKD-b_10_n25_m7
+time limit: 3600 seconds
+lb: 3405.339840
+heuristic time: 0.000
+* instance GKD-b_10_n25_m7 opt 3405.339840 time 0.000 node 57 optimal 1
+instance: GKD-b_11_n50_m5
+time limit: 3600 seconds
+lb: 1780.793720
+heuristic time: 0.000
+time: 0.000, node: 9, lb: 1796.222
+time: 0.001, node: 42, lb: 1803.207
+time: 0.001, node: 70, lb: 1803.243
+* instance GKD-b_11_n50_m5 opt 1803.242980 time 0.001 node 154 optimal 1
+instance: GKD-b_12_n50_m5
+time limit: 3600 seconds
+lb: 2181.616860
+heuristic time: 0.000
+* instance GKD-b_12_n50_m5 opt 2181.616860 time 0.001 node 47 optimal 1
+instance: GKD-b_13_n50_m5
+time limit: 3600 seconds
+lb: 1340.212580
+heuristic time: 0.000
+time: 0.000, node: 6, lb: 1359.841
+time: 0.000, node: 9, lb: 1365.250
+* instance GKD-b_13_n50_m5 opt 1365.250430 time 0.001 node 132 optimal 1
+instance: GKD-b_14_n50_m5
+time limit: 3600 seconds
+lb: 1293.236760
+heuristic time: 0.000
+time: 0.000, node: 7, lb: 1295.017
+* instance GKD-b_14_n50_m5 opt 1295.016970 time 0.001 node 121 optimal 1
+instance: GKD-b_15_n50_m5
+time limit: 3600 seconds
+lb: 1889.895130
+heuristic time: 0.000
+* instance GKD-b_15_n50_m5 opt 1889.895130 time 0.001 node 94 optimal 1
+instance: GKD-b_16_n50_m15
+time limit: 3600 seconds
+lb: 10855.821120
+heuristic time: 0.000
+time: 0.000, node: 16, lb: 10855.821
+* instance GKD-b_16_n50_m15 opt 10855.821120 time 0.038 node 16718 optimal 1
+instance: GKD-b_17_n50_m15
+time limit: 3600 seconds
+lb: 7672.498630
+heuristic time: 0.000
+* instance GKD-b_17_n50_m15 opt 7672.498630 time 0.139 node 96108 optimal 1
+instance: GKD-b_18_n50_m15
+time limit: 3600 seconds
+lb: 13848.105500
+heuristic time: 0.000
+* instance GKD-b_18_n50_m15 opt 13848.105500 time 0.033 node 12706 optimal 1
+instance: GKD-b_19_n50_m15
+time limit: 3600 seconds
+lb: 14367.787330
+heuristic time: 0.000
+time: 0.000, node: 16, lb: 14397.119
+* instance GKD-b_19_n50_m15 opt 14397.118760 time 0.032 node 11114 optimal 1
+instance: GKD-b_20_n50_m15
+time limit: 3600 seconds
+lb: 14356.276850
+heuristic time: 0.000
+time: 0.000, node: 16, lb: 14361.069
+* instance GKD-b_20_n50_m15 opt 14361.069300 time 0.060 node 35684 optimal 1
+instance: GKD-b_21_n100_m10
+time limit: 3600 seconds
+lb: 5391.249190
+heuristic time: 0.001
+time: 0.001, node: 11, lb: 5397.052
+* instance GKD-b_21_n100_m10 opt 5397.051580 time 0.054 node 11815 optimal 1
+instance: GKD-b_22_n100_m10
+time limit: 3600 seconds
+lb: 8057.910080
+heuristic time: 0.001
+time: 0.001, node: 11, lb: 8079.486
+time: 0.001, node: 14, lb: 8087.150
+* instance GKD-b_22_n100_m10 opt 8087.150190 time 0.032 node 5323 optimal 1
+instance: GKD-b_23_n100_m10
+time limit: 3600 seconds
+lb: 5541.184130
+heuristic time: 0.001
+time: 0.003, node: 213, lb: 5543.139
+* instance GKD-b_23_n100_m10 opt 5543.139300 time 0.114 node 31466 optimal 1
+instance: GKD-b_24_n100_m10
+time limit: 3600 seconds
+lb: 9477.978780
+heuristic time: 0.001
+time: 0.002, node: 24, lb: 9479.938
+* instance GKD-b_24_n100_m10 opt 9479.937520 time 0.061 node 14925 optimal 1
+instance: GKD-b_25_n100_m10
+time limit: 3600 seconds
+lb: 7706.499330
+heuristic time: 0.001
+* instance GKD-b_25_n100_m10 opt 7706.499330 time 0.040 node 7485 optimal 1
+instance: GKD-b_26_n100_m30
+time limit: 3600 seconds
+lb: 47691.494000
+heuristic time: 0.001
+* instance GKD-b_26_n100_m30 opt 47691.494000 time 81.623 node 29461584 optimal 1
+instance: GKD-b_27_n100_m30
+time limit: 3600 seconds
+lb: 42699.826190
+heuristic time: 0.001
+time: 0.001, node: 34, lb: 42699.826
+* instance GKD-b_27_n100_m30 opt 42699.826190 time 504.664 node 189029192 optimal 1
+instance: GKD-b_28_n100_m30
+time limit: 3600 seconds
+lb: 92953.622440
+heuristic time: 0.001
+time: 0.002, node: 31, lb: 93010.626
+* instance GKD-b_28_n100_m30 opt 93010.625990 time 7.228 node 2491584 optimal 1
+instance: GKD-b_29_n100_m30
+time limit: 3600 seconds
+lb: 81914.258410
+heuristic time: 0.001
+* instance GKD-b_29_n100_m30 opt 81914.258410 time 107.689 node 39153582 optimal 1
+instance: GKD-b_30_n100_m30
+time limit: 3600 seconds
+lb: 53608.800190
+heuristic time: 0.001
+* instance GKD-b_30_n100_m30 opt 53608.800190 time 117.917 node 42924823 optimal 1
+instance: GKD-b_31_n125_m12
+time limit: 3600 seconds
+lb: 5387.558980
+heuristic time: 0.002
+* instance GKD-b_31_n125_m12 opt 5387.558980 time 2.740 node 680834 optimal 1
+instance: GKD-b_32_n125_m12
+time limit: 3600 seconds
+lb: 12662.285510
+heuristic time: 0.002
+time: 0.496, node: 128768, lb: 12663.102
+time: 0.496, node: 128777, lb: 12663.518
+time: 0.496, node: 128781, lb: 12674.639
+* instance GKD-b_32_n125_m12 opt 12674.639050 time 3.079 node 807988 optimal 1
+instance: GKD-b_33_n125_m12
+time limit: 3600 seconds
+lb: 8029.215130
+heuristic time: 0.002
+* instance GKD-b_33_n125_m12 opt 8029.215130 time 0.291 node 69068 optimal 1
+instance: GKD-b_34_n125_m12
+time limit: 3600 seconds
+lb: 13322.383550
+heuristic time: 0.002
+* instance GKD-b_34_n125_m12 opt 13322.383550 time 0.039 node 6553 optimal 1
+instance: GKD-b_35_n125_m12
+time limit: 3600 seconds
+lb: 7119.219200
+heuristic time: 0.002
+time: 0.003, node: 171, lb: 7131.981
+* instance GKD-b_35_n125_m12 opt 7131.981340 time 1.106 node 271303 optimal 1
+instance: GKD-b_36_n125_m37
+time limit: 3600 seconds
+lb: 111590.314370
+heuristic time: 0.002
+* instance GKD-b_36_n125_m37 opt 111590.314370 time 3600.006 node 1149065613 optimal 0
+instance: GKD-b_37_n125_m37
+time limit: 3600 seconds
+lb: 129442.900790
+heuristic time: 0.002
+* instance GKD-b_37_n125_m37 opt 129442.900790 time 3600.004 node 1067089844 optimal 0
+instance: GKD-b_38_n125_m37
+time limit: 3600 seconds
+lb: 89468.837970
+heuristic time: 0.002
+time: 0.003, node: 38, lb: 89473.550
+* instance GKD-b_38_n125_m37 opt 89473.549870 time 3600.004 node 1052859811 optimal 0
+instance: GKD-b_39_n125_m37
+time limit: 3600 seconds
+lb: 97592.969480
+heuristic time: 0.002
+time: 0.003, node: 39, lb: 97592.969
+* instance GKD-b_39_n125_m37 opt 97592.969480 time 3600.004 node 1073626465 optimal 0
+instance: GKD-b_40_n125_m37
+time limit: 3600 seconds
+lb: 120950.983140
+heuristic time: 0.001
+* instance GKD-b_40_n125_m37 opt 120950.983140 time 3600.004 node 1103446516 optimal 0
+instance: GKD-b_41_n150_m15
+time limit: 3600 seconds
+lb: 22655.966900
+heuristic time: 0.002
+* instance GKD-b_41_n150_m15 opt 22655.966900 time 2.098 node 409623 optimal 1
+instance: GKD-b_42_n150_m15
+time limit: 3600 seconds
+lb: 14431.198610
+heuristic time: 0.003
+time: 0.003, node: 16, lb: 14448.619
+* instance GKD-b_42_n150_m15 opt 14448.618890 time 14.849 node 3049112 optimal 1
+instance: GKD-b_43_n150_m15
+time limit: 3600 seconds
+lb: 12872.489420
+heuristic time: 0.002
+time: 0.002, node: 16, lb: 12898.063
+time: 0.002, node: 20, lb: 12901.316
+* instance GKD-b_43_n150_m15 opt 12901.316260 time 13.035 node 2684489 optimal 1
+instance: GKD-b_44_n150_m15
+time limit: 3600 seconds
+lb: 16356.457070
+heuristic time: 0.001
+* instance GKD-b_44_n150_m15 opt 16356.457070 time 1.689 node 333076 optimal 1
+instance: GKD-b_45_n150_m15
+time limit: 3600 seconds
+lb: 16657.432400
+heuristic time: 0.003
+* instance GKD-b_45_n150_m15 opt 16657.432400 time 7.087 node 1433093 optimal 1
+instance: GKD-b_46_n150_m45
+time limit: 3600 seconds
+lb: 160276.095230
+heuristic time: 0.003
+time: 0.002, node: 46, lb: 160276.095
+time: 0.003, node: 60, lb: 160283.300
+* instance GKD-b_46_n150_m45 opt 160283.299890 time 3600.009 node 902487305 optimal 0
+instance: GKD-b_47_n150_m45
+time limit: 3600 seconds
+lb: 198386.218020
+heuristic time: 0.003
+* instance GKD-b_47_n150_m45 opt 198386.218020 time 3600.008 node 905789482 optimal 0
+instance: GKD-b_48_n150_m45
+time limit: 3600 seconds
+lb: 136091.899420
+heuristic time: 0.003
+* instance GKD-b_48_n150_m45 opt 136091.899420 time 3600.010 node 958540466 optimal 0
+instance: GKD-b_49_n150_m45
+time limit: 3600 seconds
+lb: 199633.348760
+heuristic time: 0.002
+* instance GKD-b_49_n150_m45 opt 199633.348760 time 3600.008 node 910469923 optimal 0
+instance: GKD-b_50_n150_m45
+time limit: 3600 seconds
+lb: 145633.739180
+heuristic time: 0.002
+time: 0.002, node: 46, lb: 145643.517
+time: 0.002, node: 49, lb: 145644.354
+* instance GKD-b_50_n150_m45 opt 145644.353630 time 3600.008 node 920904013 optimal 0

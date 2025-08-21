@@ -16,9 +16,12 @@ FastMDP_order
 FastMDP_upper
 FastMDP_fast
 FastMDP
-tlinear
 FastSDR
 BBmax
 RMR
 *.exe
 dataset/MDPLIB2.0
+glover
+ct
+obma
+tlinear

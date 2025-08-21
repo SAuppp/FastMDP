@@ -1,11 +1,11 @@
-# 读取 bbmax sdp 和 solver 的实验结果，生成表格
+# 读取 BBmax sdp 和 solver 的实验结果，生成表格
 
 lines_FastMDP = []
 with open("result/solver_log.txt") as f:
     lines_FastMDP = [line.rstrip() for line in f if line[0] == '*']
 
 lines_BBmax = []
-with open("result/bbmax_log.txt") as f:
+with open("result/BBmax_log.txt") as f:
     lines_BBmax = [line.rstrip() for line in f if line[0] == '*']
 
 lines_RMR = []
@@ -20,7 +20,7 @@ lines_FastSDR = []
 with open("result/sdp1_log.txt") as f:
     lines_FastSDR = [line.rstrip() for line in f if line[0] == '*']
 
-for i in range(0, 35):
+for i in range(0, 45):
     split = lines_FastMDP[5 * i].split(" ")
     name = split[2]
     pos1 = name.find("_n")
@@ -58,7 +58,7 @@ for i in range(0, 35):
             time_RMR = "{:.3f}".format(float(split[10]))
             total_time_RMR += float(split[10])
             num_solved_RMR += 1
-        
+
         time_BBmax = '-'
         if lines_BBmax[j][-1] == '1':
             split = lines_BBmax[j].split(" ")
@@ -91,7 +91,7 @@ for i in range(0, 35):
             time_FastMDP = "{:.3f}".format(float(split[6]))
             total_time_FastMDP += float(split[6])
             num_solved_FastMDP += 1
-        
+
         if opt >= 0:
             num_opt += 1
             total_opt += opt
@@ -101,7 +101,7 @@ for i in range(0, 35):
             name = "\\multirow{{5}}{{*}}{{$({}, {})$}}".format(n, m)
         opt_str = "-" if opt < 0 else "{:.3f}".format(opt)
         print("%-30s & %-10s & %-10s & %-10s & %-10s & %-10s & %-10s\\\\" % (name, opt_str, time_RMR, time_BBmax, time_tlinear, time_FastSDR, time_FastMDP))
-        
+
     print("\\hline")
     average_opt = "-" if num_opt < 5 else "{:.3f}".format(total_opt / num_opt)
     average_time_RMR = "-" if num_solved_RMR < 5 else "{:.3f}".format(total_time_RMR / num_solved_RMR)

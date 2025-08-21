@@ -1,4 +1,4 @@
-# 读取 bbmax sdp 和 solver 的实验结果，生成表格
+# 读取 BBmax sdp 和 solver 的实验结果，生成表格
 
 lines = []
 with open("result/solver_log.txt") as f:
